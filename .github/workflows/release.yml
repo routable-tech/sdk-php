@@ -88,13 +88,14 @@ jobs:
           curl -fsS -X POST "https://packagist.org/api/update-package" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer ${PACKAGIST_USERNAME}:${PACKAGIST_TOKEN}" \
-            -d "{\"repository\":\"https://packagist.org/packages/${PACKAGE}\"}"
+            -d "{\"repository\":{\"url\":\"https://packagist.org/packages/${PACKAGE}\"}}"
 
-      # Packagist reads the tag in the background: done once its metadata lists the version (up to ten minutes).
+      # Packagist reads the tag in the background: done once its metadata lists the version (up to ten minutes). It
+      # names versions by their tag (v1.2.3), so match the normalized form, 1.2.3.0, which never has the v.
       - name: Wait until Packagist serves it
         run: |
           for i in $(seq 1 40); do
-            if curl -fsS "https://repo.packagist.org/p2/${PACKAGE}.json" | grep -q "\"version\":\"${VERSION}\""; then
+            if curl -fsS "https://repo.packagist.org/p2/${PACKAGE}.json" | grep -q "\"version_normalized\":\"${VERSION}.0\""; then
               echo "Packagist serves ${PACKAGE} ${VERSION}"
               exit 0
             fi
