@@ -13,6 +13,47 @@ final class ReleaseCheck
     private const VERSION = '/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/';
 
     /**
+     * The command: php tools/release-check.php <X.Y.Z> <notes file> <tags file>. The tags file is the repo's tags, one
+     * a line, as `git tag --list` writes them (the release workflow does that first). Lists every problem and returns 1,
+     * or writes the version's CHANGELOG section to the notes file and returns 0. Returns 2 when it can't run.
+     *
+     * @param array<mixed> $args the arguments after the script's name
+     * @param resource     $out  where it says the version can be released
+     * @param resource     $err  where its problems go
+     */
+    public static function run(array $args, string $root, $out, $err): int
+    {
+        $args = array_values(array_filter($args, 'is_string'));
+        [$version, $notesFile, $tagsFile] = array_pad($args, 3, '');
+        if (\count($args) !== 3 || $version === '' || $notesFile === '' || $tagsFile === '') {
+            fwrite($err, "usage: php tools/release-check.php <X.Y.Z> <notes file> <tags file>\n");
+
+            return 2;
+        }
+        $tags = is_file($tagsFile) ? file($tagsFile, \FILE_IGNORE_NEW_LINES) : false;
+        if ($tags === false) {
+            fwrite($err, "can't read the tags file {$tagsFile}\n");
+
+            return 2;
+        }
+        $changelog = (string) file_get_contents($root . '/CHANGELOG.md');
+        $client = (string) file_get_contents($root . '/src/RoutableClient.php');
+        $tags = array_values(array_filter(array_map('trim', $tags), static fn(string $tag): bool => $tag !== ''));
+
+        $problems = self::problems($version, $client, $changelog, $tags);
+        foreach ($problems as $problem) {
+            fwrite($err, "::error::{$problem}\n");
+        }
+        if ($problems !== []) {
+            return 1;
+        }
+        file_put_contents($notesFile, self::notes($changelog, $version) . "\n");
+        fwrite($out, "{$version} can be released\n");
+
+        return 0;
+    }
+
+    /**
      * Every reason the version can't be released; empty when it can.
      *
      * @param list<string> $tags the repo's tags

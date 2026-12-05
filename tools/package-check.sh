@@ -34,6 +34,7 @@ cat > "$work/app/composer.json" <<JSON
 JSON
 COMPOSER_ROOT_VERSION= composer install --working-dir="$work/app" --no-dev --no-interaction --no-progress --quiet
 
+files="$(cd "$work/pkg" && find . -type f | wc -l | tr -d ' ')"
 php -d error_reporting=-1 -d display_errors=1 -r '
 require $argv[1] . "/vendor/autoload.php";
 $client = new Routable\RoutableClient("sk_test_package_check");
@@ -41,5 +42,5 @@ if (!$client instanceof Routable\RoutableClient || Routable\RoutableClient::VERS
     fwrite(STDERR, "::error::the installed package made no client\n");
     exit(1);
 }
-echo "package ok: routable/routable-php ", Routable\RoutableClient::VERSION, ", ", trim(shell_exec("cd " . escapeshellarg($argv[2]) . " && find . -type f | wc -l")), " files\n";
-' "$work/app" "$work/pkg"
+echo "package ok: routable/routable-php ", Routable\RoutableClient::VERSION, ", ", $argv[2], " files\n";
+' "$work/app" "$files"

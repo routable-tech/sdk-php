@@ -577,7 +577,8 @@ locally the tests read `ROUTABLE_OPENAPI`, or the backend's beside the SDK), and
 Releases are made only by the Release workflow, never by pushing a tag:
 
 1. On master, set `RoutableClient::VERSION` to the new version and move the CHANGELOG's Unreleased entries under
-   `## [X.Y.Z] - YYYY-MM-DD`. `composer release-check -- X.Y.Z notes.md` checks it locally.
+   `## [X.Y.Z] - YYYY-MM-DD`. To check it locally: `git fetch --tags && git tag --list > tags.txt`, then
+   `composer release-check -- X.Y.Z notes.md tags.txt`.
 2. Actions → Release → Run workflow, on master, with `X.Y.Z`.
 
 It checks the version is new, above the last release, equal to `VERSION` and has its own CHANGELOG section, runs all

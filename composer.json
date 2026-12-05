@@ -52,6 +52,6 @@
         "stan": "Run PHPStan at level max over src and tests.",
         "cs": "Check coding style (PER-CS2.0) without changing files.",
         "cs:fix": "Fix coding style (PER-CS2.0).",
-        "release-check": "Check a version can be released: composer release-check -- X.Y.Z notes.md"
+        "release-check": "Check a version can be released: composer release-check -- X.Y.Z notes.md tags.txt (the output of git tag --list)"
     }
 }

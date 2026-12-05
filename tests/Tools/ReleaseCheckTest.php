@@ -158,4 +158,113 @@ final class ReleaseCheckTest extends TestCase
     {
         self::assertSame($want, ReleaseCheck::latest($tags));
     }
+
+    /**
+     * Runs the command in-process against this checkout, with its tags in a file as the release workflow writes them.
+     *
+     * @param list<string>|null                       $tags the tags file's lines; null: no tags file at that path
+     * @param callable(string, string): list<string> $args the command's arguments, given the notes and tags files
+     *
+     * @return array{int, string, string, string} the exit status, what it printed, its errors, the notes it wrote
+     */
+    private static function command(?array $tags, callable $args): array
+    {
+        $dir = sys_get_temp_dir() . '/release-check-' . bin2hex(random_bytes(6));
+        mkdir($dir);
+        $notes = $dir . '/notes.md';
+        $tagsFile = $dir . '/tags.txt';
+        if ($tags !== null) {
+            file_put_contents($tagsFile, implode("\n", $tags) . "\n");
+        }
+        $out = fopen('php://memory', 'w+');
+        $err = fopen('php://memory', 'w+');
+        self::assertIsResource($out);
+        self::assertIsResource($err);
+
+        try {
+            $status = ReleaseCheck::run($args($notes, $tagsFile), \dirname(__DIR__, 2), $out, $err);
+            rewind($out);
+            rewind($err);
+
+            return [$status, (string) stream_get_contents($out), (string) stream_get_contents($err), is_file($notes) ? (string) file_get_contents($notes) : ''];
+        } finally {
+            fclose($out);
+            fclose($err);
+            foreach ([$notes, $tagsFile] as $made) {
+                if (is_file($made)) {
+                    unlink($made);
+                }
+            }
+            rmdir($dir);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{list<string>}>
+     */
+    public static function unreleasedTags(): iterable
+    {
+        yield 'no tags' => [[]];
+        yield 'an older release' => [['v0.0.1']];
+        yield "tags that aren't releases" => [['nightly', '', '  ']];
+    }
+
+    /**
+     * This checkout's own version, against tags that haven't released it.
+     *
+     * @param list<string> $tags
+     */
+    #[DataProvider('unreleasedTags')]
+    public function testTheCommandWritesTheNotes(array $tags): void
+    {
+        $version = \Routable\RoutableClient::VERSION;
+
+        [$status, $out, $err, $notes] = self::command($tags, static fn(string $notes, string $file): array => [$version, $notes, $file]);
+
+        self::assertSame(0, $status, $err);
+        self::assertSame("{$version} can be released\n", $out);
+        self::assertSame(ReleaseCheck::notes((string) file_get_contents(\dirname(__DIR__, 2) . '/CHANGELOG.md'), $version) . "\n", $notes);
+    }
+
+    public function testTheCommandReadsTheTagsFile(): void
+    {
+        $version = \Routable\RoutableClient::VERSION;
+
+        [$status, , $err, $notes] = self::command(['v0.0.1', " v{$version} "], static fn(string $notes, string $file): array => [$version, $notes, $file]);
+
+        self::assertSame(1, $status);
+        self::assertStringContainsString("::error::v{$version} is already released\n", $err);
+        self::assertSame('', $notes, "no notes for a version that can't be released");
+    }
+
+    /**
+     * @return iterable<string, array{list<string>|null, callable(string, string): list<string>, int, string}>
+     */
+    public static function refusedCases(): iterable
+    {
+        $usage = "usage: php tools/release-check.php <X.Y.Z> <notes file> <tags file>\n";
+
+        yield 'no arguments' => [[], static fn(): array => [], 2, $usage];
+        yield 'only the version' => [[], static fn(): array => ['0.2.0'], 2, $usage];
+        yield 'no tags file' => [[], static fn(string $notes): array => ['0.2.0', $notes], 2, $usage];
+        yield 'an empty argument' => [[], static fn(string $notes, string $file): array => ['', $notes, $file], 2, $usage];
+        yield 'too many arguments' => [[], static fn(string $notes, string $file): array => ['0.2.0', $notes, $file, 'more'], 2, $usage];
+        yield 'a missing tags file' => [null, static fn(string $notes, string $file): array => ['0.2.0', $notes, $file], 2, "can't read the tags file"];
+        yield 'not a version' => [[], static fn(string $notes, string $file): array => ['v1', $notes, $file], 1, "::error::v1 isn't a version"];
+    }
+
+    /**
+     * @param list<string>|null                       $tags
+     * @param callable(string, string): list<string> $args
+     */
+    #[DataProvider('refusedCases')]
+    public function testTheCommandRefuses(?array $tags, callable $args, int $status, string $says): void
+    {
+        [$got, $out, $err, $notes] = self::command($tags, $args);
+
+        self::assertSame($status, $got);
+        self::assertStringContainsString($says, $err);
+        self::assertSame('', $out);
+        self::assertSame('', $notes);
+    }
 }
