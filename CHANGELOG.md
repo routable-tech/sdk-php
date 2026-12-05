@@ -5,17 +5,7 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed
-
-- Licensed under the Apache License 2.0 (was proprietary), and published from its own public repository.
-- `PaymentLink::$expiresAt` is `?\DateTimeImmutable`: null for a link that never expires. Make one with
-  `'expires' => false` on `paymentLinks->create()`.
-- Error messages and docs call `sk_` keys secret keys rather than API keys. No code names change.
-- `PaymentStatus::Declined`: the latest card was declined and another can be tried. `Failed` is now final only.
-- `maxCards` and `defaultExpiresIn` moved from `CheckoutBrand` to `RoutingProfile`.
-- `CheckoutBrand::$showSavedCards` is always false on a Lite account: Lite has no vault.
-- `Event::$dataObject` is `?array`: null on an event more than 30 days old read from the API, whose object is no
-  longer kept. Webhooks always carry it.
+## [0.1.3] - 2026-12-05
 
 ### Added
 
@@ -44,9 +34,24 @@ and the package uses [Semantic Versioning](https://semver.org/).
   `durationMs`, `requestId`, `errorType`, `errorCode`, `willRetry`, `body`). Bodies pass through `LogSanitizer`: only
   named safe fields are kept, everything else is `[removed]` at any depth. A logger that throws can't change a call's
   result. See the README's "Logging".
+- Card-fields payments: `$routable->payments->create()` takes a one-time card token from the card fields
+  (`card_token: "otok_…"`, no `type`, `return_url` required), in Pro. The token works for one payment and for 30
+  minutes; its errors are `card_token_used` and `card_token_expired` (new), and `card_not_found`, on `card_token`.
+  See the README's "Card fields (otok_)".
+- `NextAction::$url`: where to send the customer for 3-D Secure on a card-fields payment, in the API's own answers
+  only (never in events or webhooks); null on hosted payments. Hidden from `var_dump()`/`print_r()`.
 
 ### Changed
 
+- Licensed under the Apache License 2.0 (was proprietary), and published from its own public repository.
+- `PaymentLink::$expiresAt` is `?\DateTimeImmutable`: null for a link that never expires. Make one with
+  `'expires' => false` on `paymentLinks->create()`.
+- Error messages and docs call `sk_` keys secret keys rather than API keys. No code names change.
+- `PaymentStatus::Declined`: the latest card was declined and another can be tried. `Failed` is now final only.
+- `maxCards` and `defaultExpiresIn` moved from `CheckoutBrand` to `RoutingProfile`.
+- `CheckoutBrand::$showSavedCards` is always false on a Lite account: Lite has no vault.
+- `Event::$dataObject` is `?array`: null on an event more than 30 days old read from the API, whose object is no
+  longer kept. Webhooks always carry it.
 - `$routable->customers->delete()` no longer erases personal data. It removes the customer from lists, stops new
   payments for it and deletes its saved cards from the vault; its details, payments and events stay on record, and a
   deleted customer reads with `deletedAt` set and its details kept.
@@ -57,29 +62,15 @@ and the package uses [Semantic Versioning](https://semver.org/).
 - On a Lite payment, `Checkout::$url` is a short URL, `https://checkout.<domain>/c/{code}`, with no secret in it. It
   stops working when the payment ends, or if the account leaves Lite. `Payment::$clientSecret` is filled on a Lite
   payment's create, and null in Pro, whose secret is only in the URL.
+- `clientSecret` is for the hosted payment page only: the card fields now take your account's public key
+  (`pk_…`) instead of a payment's client secret.
+- Docs of `Payment`, `PaymentCard`, `Checkout`, `CardIntegration`, `CardSource` and `PaymentType` cover card-fields
+  payments: `one_off`, one card, `checkout` with a `returnUrl` and no `url`, cards `Entered` in `Elements`.
 
 ### Removed
 
 - `PaymentCard::$integration` and the `CardIntegration` enum: the API no longer says where a card was entered (the
   payment page or the card fields), in payments, events or webhooks.
-
-## [0.1.3] - 2026-11-05
-
-### Added
-
-- Card-fields payments: `$routable->payments->create()` takes a one-time card token from the card fields
-  (`card_token: "otok_…"`, no `type`, `return_url` required), in Pro. The token works for one payment and for 30
-  minutes; its errors are `card_token_used` and `card_token_expired` (new), and `card_not_found`, on `card_token`.
-  See the README's "Card fields (otok_)".
-- `NextAction::$url`: where to send the customer for 3-D Secure on a card-fields payment, in the API's own answers
-  only (never in events or webhooks); null on hosted payments. Hidden from `var_dump()`/`print_r()`.
-
-### Changed
-
-- `clientSecret` is for the hosted payment page only: the card fields now take your account's public key
-  (`pk_…`) instead of a payment's client secret.
-- Docs of `Payment`, `PaymentCard`, `Checkout`, `CardIntegration`, `CardSource` and `PaymentType` cover card-fields
-  payments: `one_off`, one card, `checkout` with a `returnUrl` and no `url`, cards `Entered` in `Elements`.
 
 ## [0.1.2] - 2026-11-05
 
