@@ -1,0 +1,49 @@
+{
+  "id": "pay_F4iledMitRebill01",
+  "object": "payment",
+  "status": "failed",
+  "amount": 999,
+  "currency": "GBP",
+  "capture_mode": "automatic",
+  "type": "mit",
+  "mode": "pro",
+  "mit_reason": "recurring",
+  "customer": "cus_7Lp3xR8kN2vQ5wTy",
+  "max_cards": 1,
+  "cards": [
+    {
+      "seq": 1,
+      "source": "saved_card",
+      "outcome": "declined",
+      "token": "tok_3hT8sK1mQ9wZ2xC4vB7nL0",
+      "brand": "visa",
+      "bin": "40000000",
+      "last4": "0091",
+      "exp_month": 6,
+      "exp_year": 2031,
+      "decline": { "category": "soft_decline", "advice": "retry_later", "code": "51", "message": "Insufficient funds." },
+      "route_plan": ["mid_4Gh7kL2mN9pQ3rTx8vW1yZ5a"],
+      "submitted_at": "2026-10-11T09:00:00Z"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att_9zY8xW7vU6tS5rQ4",
+      "seq": 1,
+      "card_seq": 1,
+      "mid": "mid_4Gh7kL2mN9pQ3rTx8vW1yZ5a",
+      "connector": "test_gateway",
+      "status": "declined",
+      "category": "soft_decline",
+      "code": "51",
+      "created_at": "2026-10-11T09:00:00Z"
+    }
+  ],
+  "decline": { "category": "soft_decline", "advice": "retry_later", "code": "51", "message": "Insufficient funds." },
+  "failure_code": "cascade_exhausted",
+  "failure_message": "Every eligible MID declined the card.",
+  "amount_captured": 0,
+  "amount_refunded": 0,
+  "created_at": "2026-10-11T09:00:00Z",
+  "livemode": false
+}

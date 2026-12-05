@@ -1,0 +1,20 @@
+{
+  "id": "pay_Min1mal000000000",
+  "object": "payment",
+  "status": "processing",
+  "amount": 1500,
+  "currency": "USD",
+  "capture_mode": "manual",
+  "type": "mit",
+  "mode": "pro",
+  "max_cards": 1,
+  "cards": [],
+  "attempts": [],
+  "amount_captured": 0,
+  "amount_refunded": 0,
+  "capture_before": null,
+  "pending_operation": null,
+  "last_operation_error": null,
+  "created_at": "2026-10-11T08:00:00Z",
+  "livemode": true
+}

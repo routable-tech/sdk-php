@@ -1,0 +1,10 @@
+{
+  "id": "pay_Min1mal000000000",
+  "object": "payment",
+  "status": "requires_payment_method",
+  "amount": 4999,
+  "currency": "EUR",
+  "card": null,
+  "amount_refunded": 0,
+  "created_at": "2026-11-05T11:00:00Z"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "re_5Tg8hJ2kL9mN3pQr",
+  "object": "refund",
+  "payment_id": "pay_9xK2mN4pQ7rS1tUv",
+  "amount": 1000,
+  "currency": "EUR",
+  "status": "failed",
+  "reason": "requested_by_customer",
+  "source": "api",
+  "mid": "mid_backup01",
+  "failure_code": "declined",
+  "decline": {
+    "code": "167",
+    "message": "Insufficient balance on merchant account"
+  },
+  "created_at": "2026-10-11T10:15:00Z",
+  "livemode": false,
+  "metadata": {
+    "ticket": "SUP-481"
+  }
+}

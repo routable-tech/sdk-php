@@ -1,0 +1,104 @@
+# Releases the SDK, by hand only: Actions → Release → Run workflow, on master, with the version (X.Y.Z). Before that,
+# merge a commit that sets RoutableClient::VERSION to it and moves the CHANGELOG's Unreleased entries under a
+# "## [X.Y.Z] - YYYY-MM-DD" heading.
+#
+# Nothing is tagged until everything passes: the release check (a new version above the last, equal to VERSION, with
+# its own dated CHANGELOG section), then all of CI on that exact commit. Only then does it tag vX.Y.Z on that commit,
+# publish the GitHub release with the CHANGELOG section as its notes, tell Packagist, and wait until Packagist
+# serves the version.
+#
+# Repo settings: the PACKAGIST_TOKEN secret (a Packagist API token) and the PACKAGIST_USERNAME variable.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, X.Y.Z (no v)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Only from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Releases run from master, not ${GITHUB_REF}"
+          exit 1
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # every tag, to compare the version with the released ones
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+      - uses: ramsey/composer-install@v3
+      - run: php tools/release-check.php "$VERSION" "$RUNNER_TEMP/notes.md"
+        env:
+          VERSION: ${{ inputs.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes.md
+          retention-days: 7
+
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: [check, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the tag and the GitHub release
+    env:
+      VERSION: ${{ inputs.version }}
+      PACKAGE: routable/routable-php
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}
+
+      # The tag goes on the commit everything above checked, even if master has moved on since.
+      - name: Tag and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Tell Packagist
+        env:
+          PACKAGIST_USERNAME: ${{ vars.PACKAGIST_USERNAME }}
+          PACKAGIST_TOKEN: ${{ secrets.PACKAGIST_TOKEN }}
+        run: |
+          curl -fsS -X POST "https://packagist.org/api/update-package" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${PACKAGIST_USERNAME}:${PACKAGIST_TOKEN}" \
+            -d "{\"repository\":\"https://packagist.org/packages/${PACKAGE}\"}"
+
+      # Packagist reads the tag in the background: done once its metadata lists the version (up to ten minutes).
+      - name: Wait until Packagist serves it
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS "https://repo.packagist.org/p2/${PACKAGE}.json" | grep -q "\"version\":\"${VERSION}\""; then
+              echo "Packagist serves ${PACKAGE} ${VERSION}"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Packagist doesn't list ${VERSION} after ten minutes: check the package's page on packagist.org"
+          exit 1

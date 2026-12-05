@@ -1,0 +1,11 @@
+{
+  "id": "we_2Lm9nQ4rS7tV1wXz",
+  "object": "webhook_endpoint",
+  "url": "https://erp.example.com/hooks",
+  "enabled_events": ["*"],
+  "status": "disabled",
+  "description": "",
+  "created_at": "2026-10-01T09:30:00.123456Z",
+  "livemode": true,
+  "failing_since": "2026-10-08T00:15:00Z"
+}

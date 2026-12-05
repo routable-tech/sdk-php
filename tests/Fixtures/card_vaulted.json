@@ -1,0 +1,15 @@
+{
+  "token": "tok_3hT8sK1mQ9wZ2xC4vB7nL0",
+  "object": "card",
+  "brand": "visa",
+  "bin": "424242",
+  "last4": "4242",
+  "exp_month": 12,
+  "exp_year": 2030,
+  "issuer_country": "GB",
+  "funding": "credit",
+  "retention": "persistent",
+  "fingerprint": "fp_Xq8sL2mN4pR7tV9wY1zA3b",
+  "customer": "cus_7Lp3xR8kN2vQ5wTy",
+  "created_at": "2026-10-11T09:31:05Z"
+}

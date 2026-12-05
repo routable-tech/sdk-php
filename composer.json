@@ -1,0 +1,57 @@
+{
+    "name": "routable/routable-php",
+    "description": "PHP client for the Routable payment orchestration and card vault API.",
+    "type": "library",
+    "license": "Apache-2.0",
+    "keywords": ["routable", "payments", "payment orchestration", "card vault", "api", "sdk"],
+    "homepage": "https://docs.routable.tech",
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^10.5",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "symfony/yaml": "^7.3"
+    },
+    "suggest": {
+        "psr/http-client": "To send requests through any PSR-18 client with Routable\\Http\\Psr18HttpClient.",
+        "psr/http-factory": "Needed with psr/http-client for Routable\\Http\\Psr18HttpClient."
+    },
+    "autoload": {
+        "psr-4": {
+            "Routable\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Routable\\Tests\\": "tests/",
+            "Routable\\Tools\\": "tools/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --no-progress --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix",
+        "release-check": "@php tools/release-check.php"
+    },
+    "scripts-descriptions": {
+        "test": "Run the PHPUnit suite.",
+        "stan": "Run PHPStan at level max over src and tests.",
+        "cs": "Check coding style (PER-CS2.0) without changing files.",
+        "cs:fix": "Fix coding style (PER-CS2.0).",
+        "release-check": "Check a version can be released: composer release-check -- X.Y.Z notes.md"
+    }
+}

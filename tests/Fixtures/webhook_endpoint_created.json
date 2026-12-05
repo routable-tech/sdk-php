@@ -1,0 +1,12 @@
+{
+  "id": "we_8Kd3mP7qR2sT5vXy",
+  "object": "webhook_endpoint",
+  "url": "https://shop.example.com/webhooks/routable",
+  "enabled_events": ["payment.succeeded", "payment.failed", "refund.succeeded"],
+  "status": "enabled",
+  "description": "Order fulfilment",
+  "secret": "whsec_SuperSecretSigningKey0123456789",
+  "created_at": "2026-10-11T08:00:00Z",
+  "livemode": false,
+  "failing_since": null
+}

@@ -1,0 +1,62 @@
+{
+  "id": "pay_C4rdF1eldsOtok0001",
+  "object": "payment",
+  "status": "requires_action",
+  "amount": 4250,
+  "currency": "GBP",
+  "capture_mode": "automatic",
+  "type": "one_off",
+  "mode": "pro",
+  "payment_link": null,
+  "customer": null,
+  "customer_details": null,
+  "next_action": {
+    "type": "three_d_secure",
+    "url": "https://acs.example-bank.test/challenge?session=Acs0Session0Mock",
+    "expires_at": "2026-11-05T10:10:00Z"
+  },
+  "checkout": {
+    "url": null,
+    "expires_at": "2026-11-05T10:30:00Z",
+    "return_url": "https://shop.example.com/checkout/return"
+  },
+  "max_cards": 1,
+  "card": null,
+  "cards": [
+    {
+      "seq": 1,
+      "source": "entered",
+      "outcome": "processing",
+      "token": null,
+      "brand": "visa",
+      "bin": "40000000",
+      "last4": "3220",
+      "exp_month": 12,
+      "exp_year": 2030,
+      "funding": "credit",
+      "route_plan": ["mid_4Gh7kL2mN9pQ3rTx8vW1yZ5a"],
+      "submitted_at": "2026-11-05T10:00:01Z"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att_C4rdF1elds000001",
+      "seq": 1,
+      "card_seq": 1,
+      "mid": "mid_4Gh7kL2mN9pQ3rTx8vW1yZ5a",
+      "connector": "test_gateway",
+      "status": "requires_action",
+      "created_at": "2026-11-05T10:00:01Z"
+    }
+  ],
+  "routing_profile": "rp_default",
+  "checkout_brand": null,
+  "base_amount": null,
+  "base_currency": null,
+  "exchange_rate": null,
+  "amount_captured": 0,
+  "amount_refunded": 0,
+  "created_at": "2026-11-05T10:00:00Z",
+  "livemode": false,
+  "metadata": { "order_id": "1001" }
+}

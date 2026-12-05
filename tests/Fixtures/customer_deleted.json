@@ -1,0 +1,11 @@
+{
+  "id": "cus_De1etedCustomer01",
+  "object": "customer",
+  "email": null,
+  "name": null,
+  "phone": null,
+  "created_at": "2026-09-01T08:00:00Z",
+  "updated_at": "2026-10-10T16:45:00Z",
+  "deleted_at": "2026-10-10T16:45:00Z",
+  "livemode": true
+}

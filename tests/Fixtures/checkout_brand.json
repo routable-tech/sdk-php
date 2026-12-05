@@ -1,0 +1,18 @@
+{
+  "id": "cb_4Hq8mN2pQ7rS1tUv3wY6zB8c",
+  "object": "checkout_brand",
+  "name": "Main shop",
+  "display_name": "Example Shop",
+  "button_color": "#1a73e8",
+  "logo": {
+    "light": "/v1/checkout-brands/cb_4Hq8mN2pQ7rS1tUv3wY6zB8c/logo/light?v=3",
+    "dark": "/v1/checkout-brands/cb_4Hq8mN2pQ7rS1tUv3wY6zB8c/logo/dark?v=1"
+  },
+  "show_saved_cards": true,
+  "routing_profile": "rp_9xK2mN4pQ7rS1tUv3wY6zB8c",
+  "is_default": true,
+  "version": 5,
+  "created_at": "2026-10-01T08:00:00Z",
+  "updated_at": "2026-10-11T09:30:00.123456Z",
+  "livemode": false
+}

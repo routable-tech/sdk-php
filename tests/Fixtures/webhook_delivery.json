@@ -1,0 +1,15 @@
+{
+  "id": "whd_5Gh2jK8lM3nP6qRs",
+  "object": "webhook_delivery",
+  "endpoint": "we_8Kd3mP7qR2sT5vXy",
+  "endpoint_url": "https://shop.example.com/webhooks/routable",
+  "event": "evt_0123456789abcdefABCD",
+  "event_type": "payment.succeeded",
+  "test": false,
+  "status": "retrying",
+  "attempts": 2,
+  "next_attempt_at": "2026-10-11T09:05:00Z",
+  "last_attempt_at": "2026-10-11T08:35:00Z",
+  "created_at": "2026-10-11T08:30:00Z",
+  "livemode": false
+}

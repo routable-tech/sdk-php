@@ -1,0 +1,15 @@
+{
+  "id": "cus_7Lp3xR8kN2vQ5wTy",
+  "object": "customer",
+  "email": "ada@example.com",
+  "name": "Ada Lovelace",
+  "phone": "+447700900123",
+  "created_at": "2026-10-01T12:00:00Z",
+  "updated_at": "2026-10-11T09:30:00.123456Z",
+  "deleted_at": null,
+  "livemode": false,
+  "metadata": {
+    "tier": "gold",
+    "crm_id": "A-1001"
+  }
+}

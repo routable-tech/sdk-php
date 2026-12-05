@@ -1,0 +1,31 @@
+{
+  "id": "pay_Cr3atedHosted0001",
+  "object": "payment",
+  "status": "requires_payment_method",
+  "amount": 4999,
+  "currency": "EUR",
+  "capture_mode": "automatic",
+  "type": "one_off",
+  "mode": "pro",
+  "payment_link": null,
+  "customer_details": null,
+  "checkout": {
+    "url": "https://pay.routable.sh/p/pay_Cr3atedHosted0001#pcs_SuperSecretClientSecret123",
+    "expires_at": "2026-10-11T10:00:00Z",
+    "return_url": "https://shop.example.com/return"
+  },
+  "client_secret": "pcs_SuperSecretClientSecret123",
+  "max_cards": 3,
+  "cards": [],
+  "attempts": [],
+  "routing_profile": "rp_default",
+  "checkout_brand": null,
+  "base_amount": null,
+  "base_currency": null,
+  "exchange_rate": null,
+  "amount_captured": 0,
+  "amount_refunded": 0,
+  "created_at": "2026-10-11T09:30:00Z",
+  "livemode": false,
+  "metadata": {}
+}

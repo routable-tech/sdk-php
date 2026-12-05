@@ -1,0 +1,59 @@
+{
+  "id": "rp_9xK2mN4pQ7rS1tUv3wY6zB8c",
+  "object": "routing_profile",
+  "name": "EU cards",
+  "is_default": true,
+  "rules": [
+    {
+      "name": "EU Visa and Mastercard",
+      "when": {
+        "currency": ["EUR", "GBP"],
+        "brand": ["visa", "mastercard"],
+        "amount_min": 100,
+        "amount_max": 500000,
+        "bin_country": ["DE", "FR"],
+        "bin_country_not": ["US"],
+        "ip_country": ["DE"],
+        "ip_country_not": ["RU"],
+        "ip_matches_card": true,
+        "payment_type": ["one_off", "cit"],
+        "card_source": ["entered", "apple_pay"]
+      },
+      "candidates": {
+        "strategy": "weighted",
+        "mids": [
+          { "id": "mid_4Gh7kL2mN9pQ3rTx8vW1yZ5a", "weight": 70 },
+          { "id": "mid_7Jk2mN5pQ8rS1tUv4wX6yZ9b", "weight": 30 }
+        ]
+      }
+    },
+    {
+      "name": "Everything else",
+      "when": {},
+      "candidates": {
+        "strategy": "priority",
+        "mids": [
+          { "id": "mid_4Gh7kL2mN9pQ3rTx8vW1yZ5a" }
+        ]
+      }
+    }
+  ],
+  "max_cards": 4,
+  "default_expires_in": 3600,
+  "cascade": {
+    "enabled": true,
+    "max_attempts": 3,
+    "time_budget_seconds": 45,
+    "retry_on": ["soft_decline", "issuer_unavailable", "processing_error"],
+    "retry_on_insufficient_funds": false,
+    "skip_same_acquirer": true
+  },
+  "version": 4,
+  "updated_at": "2026-10-11T09:30:00Z",
+  "livemode": false,
+  "cascade_limits": {
+    "max_attempts": 5,
+    "min_time_budget_seconds": 10,
+    "max_time_budget_seconds": 90
+  }
+}

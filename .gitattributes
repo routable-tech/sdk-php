@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+# Kept out of `composer install --prefer-dist` archives: only src/, README, CHANGELOG, LICENSE and composer.json ship.
+/tests                   export-ignore
+/.gitattributes          export-ignore
+/.gitignore              export-ignore
+/.php-cs-fixer.dist.php  export-ignore
+/phpstan.neon.dist       export-ignore
+/phpunit.xml.dist        export-ignore
+/.github                 export-ignore
+/tools                   export-ignore

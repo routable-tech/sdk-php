@@ -1,0 +1,9 @@
+parameters:
+    level: max
+    # The SDK supports PHP 8.2+: analyse as 8.2 so newer-only syntax and functions are reported.
+    phpVersion: 80200
+    paths:
+        - src
+        - tests
+        - tools
+    treatPhpDocTypesAsCertain: false

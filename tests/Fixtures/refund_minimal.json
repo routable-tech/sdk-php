@@ -1,0 +1,10 @@
+{
+  "id": "re_Min1mal000000000",
+  "object": "refund",
+  "payment_id": "pay_Min1mal000000000",
+  "amount": 1500,
+  "currency": "USD",
+  "status": "pending",
+  "created_at": "2026-10-11T08:05:00Z",
+  "livemode": true
+}

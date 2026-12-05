@@ -1,0 +1,19 @@
+{
+  "id": "plink_5Rt8mN2pQ7rS1tUv3wY6zB8c",
+  "object": "payment_link",
+  "url": "https://pay.routable.sh/l/4fT9kP2mQ7rS1tUv3wY6zB",
+  "status": "active",
+  "amount": 4999,
+  "currency": "EUR",
+  "description": "Invoice INV-1001",
+  "reusable": true,
+  "routing_profile": "rp_7Hj2kL9mN3pQ4rSt",
+  "checkout_brand": "cb_3Fg6hJ1kL8mN2pQr",
+  "expires_at": "2026-11-12T09:30:00Z",
+  "deactivated_at": null,
+  "payment_count": 3,
+  "paid_count": 2,
+  "amount_paid": 9998,
+  "created_at": "2026-11-05T09:30:00.123456Z",
+  "livemode": false
+}

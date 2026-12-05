@@ -1,0 +1,17 @@
+{
+  "id": "dp_4eC39HqLyjWDarjtT1zdp7dc",
+  "object": "dispute",
+  "payment_id": "pay_9xK2mN4pQ7rS1tUv",
+  "state": "open",
+  "amount": 4999,
+  "currency": "EUR",
+  "reason": "fraudulent",
+  "mid": "mid_a1b2c3",
+  "connector": "stripe",
+  "acquirer_reference": "du_1MtJUT2eZvKYlo2C",
+  "respond_by": "2026-11-20T12:00:00Z",
+  "opened_at": "2026-11-07T12:00:00Z",
+  "closed_at": null,
+  "created_at": "2026-11-07T12:00:05Z",
+  "livemode": false
+}

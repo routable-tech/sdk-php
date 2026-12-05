@@ -1,0 +1,19 @@
+{
+  "id": "plink_Min1mal0000000000000000",
+  "object": "payment_link",
+  "url": "https://pay.routable.tech/l/Min1mal0000000000000000",
+  "status": "deactivated",
+  "amount": 1500,
+  "currency": "USD",
+  "description": null,
+  "reusable": false,
+  "routing_profile": null,
+  "checkout_brand": null,
+  "expires_at": "2026-11-12T09:30:00Z",
+  "deactivated_at": "2026-11-06T14:00:00Z",
+  "payment_count": 0,
+  "paid_count": 0,
+  "amount_paid": 0,
+  "created_at": "2026-11-05T09:30:00Z",
+  "livemode": true
+}
