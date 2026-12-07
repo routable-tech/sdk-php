@@ -81,7 +81,15 @@ final class PaymentService extends AbstractService
      *     capture_mode?: CaptureMode|'automatic'|'manual',
      *     routing_profile?: string,
      *     checkout_brand?: string,
-     *     payment_method?: PayMethod|'paypal'|'klarna'|'ideal'|'bancontact'|'p24'|'trustly',
+     *     payment_method?: PayMethod|'card'|'paypal'|'klarna'|'ideal'|'bancontact'|'p24'|'trustly',
+     *     billing_address?: array{
+     *         line1?: string,
+     *         line2?: string,
+     *         city?: string,
+     *         region?: string,
+     *         postal_code?: string,
+     *         country: string,
+     *     },
      *     sync?: bool,
      *     description?: string,
      *     metadata?: array<string, string>,
@@ -97,8 +105,12 @@ final class PaymentService extends AbstractService
      *     `expires_in`, `locale`, `checkout_brand`.
      *   - Hosted payments: `return_url` (required, https), `cancel_url`, `expires_in` (300–604800 s), `locale`,
      *     `checkout_brand`, `save_card` (needs `customer`) and `card_usage` (with `save_card`; default `unscheduled`).
-     *     `payment_method`: a way to pay besides a card, which the payment page starts at once (`paypal`: PayPal's own
-     *     page); if it fails, the page offers every way to pay. Not with `save_card`, nor with `card_token`.
+     *     `payment_method`: `card` for the card form only (on every try), or a way to pay besides a card, which the
+     *     payment page starts at once (`paypal`: PayPal's own page); if that fails, the page offers every way to pay.
+     *     A method besides a card isn't taken with `save_card`; none is with `card_token`.
+     *   - Any payment: `billing_address`, the address the customer pays from: `country` (ISO 3166-1 alpha-2, upper
+     *     case) and any of `line1`, `line2`, `city`, `region`, `postal_code` you have. Leave out what you don't have:
+     *     a field sent empty is refused. Klarna and Trustly start on its country.
      *   - Either: `capture_mode` (default `automatic`), `routing_profile`, `description` (≤ 255), `metadata` (≤ 50
      *     keys; never card data), `items` (≤ 50 lines the payment page lists; `quantity × unit_amount` of every line
      *     must add up to `amount`, a discount is a negative `unit_amount`).
@@ -114,7 +126,8 @@ final class PaymentService extends AbstractService
      *                                 with `payment_method`, `payment_method_unavailable` (no active MID runs it in
      *                                 `currency`), `payment_method_cant_hold` (it takes the money at once, so not with
      *                                 `capture_mode: manual`; all but `paypal` and `klarna`) and
-     *                                 `payment_method_not_allowed` (with `save_card`).
+     *                                 `payment_method_not_allowed` (with `save_card`); `invalid_billing_address` on
+     *                                 the field (`billing_address.country`).
      * @throws PermissionException     `mode_not_supported` (an `otok_` in Lite) or `feature_not_in_plan`.
      * @throws NotFoundException       No such `routing_profile`, `checkout_brand` or `customer.id`.
      * @throws IdempotencyException    `idempotency_key_reused`: the key was used for a different request.

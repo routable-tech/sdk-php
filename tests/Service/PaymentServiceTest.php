@@ -252,6 +252,34 @@ final class PaymentServiceTest extends ApiTestCase
         self::assertSame(PayMethod::PayPal, $payment->paymentMethod);
     }
 
+    public function testCreateCardOnlyWithABillingAddress(): void
+    {
+        $this->http->queueJson(201, Fixture::with('payment_created', [
+            'payment_method' => 'card',
+            'billing_address' => ['line1' => null, 'line2' => null, 'city' => 'Berlin', 'region' => null, 'postal_code' => '10115', 'country' => 'DE'],
+        ]));
+
+        $payment = $this->routable->payments->create([
+            'amount' => 4999,
+            'currency' => 'EUR',
+            'return_url' => 'https://shop.example.com/return',
+            'payment_method' => PayMethod::Card,
+            'billing_address' => ['city' => 'Berlin', 'postal_code' => '10115', 'country' => 'DE'],
+        ]);
+
+        self::assertSame([
+            'amount' => 4999,
+            'currency' => 'EUR',
+            'return_url' => 'https://shop.example.com/return',
+            'payment_method' => 'card',
+            'billing_address' => ['city' => 'Berlin', 'postal_code' => '10115', 'country' => 'DE'],
+        ], $this->http->lastJsonBody(), 'only the fields given');
+        self::assertSame(PayMethod::Card, $payment->paymentMethod);
+        self::assertNotNull($payment->billingAddress);
+        self::assertSame('Berlin', $payment->billingAddress->city);
+        self::assertSame('DE', $payment->billingAddress->country);
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
@@ -261,6 +289,8 @@ final class PaymentServiceTest extends ApiTestCase
         yield 'takes the money at once' => ['payment_method_cant_hold', 'payment_method'];
         yield 'with save_card' => ['payment_method_not_allowed', 'payment_method'];
         yield 'currency not accepted' => ['currency_not_accepted', 'currency'];
+        yield 'a billing address without a country' => ['invalid_billing_address', 'billing_address.country'];
+        yield 'an empty billing city' => ['invalid_billing_address', 'billing_address.city'];
     }
 
     #[DataProvider('paymentMethodErrors')]

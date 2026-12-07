@@ -54,7 +54,10 @@ final class LogSanitizerTest extends TestCase
         'email' => 'LEAK-email',
         'phone' => 'LEAK-phone',
         'address' => 'LEAK-address',
-        'billing_address' => 'LEAK-billing-address',
+        'line1' => 'LEAK-line1',
+        'line2' => 'LEAK-line2',
+        'city' => 'LEAK-city',
+        'street' => 'LEAK-street',
         'shipping_address' => 'LEAK-shipping-address',
         'customer_details' => 'LEAK-customer-details',
         'ip' => 'LEAK-ip',
@@ -106,6 +109,26 @@ final class LogSanitizerTest extends TestCase
     public function testNoForbiddenFieldIsOnTheAllowlist(): void
     {
         self::assertSame([], array_values(array_intersect(LogSanitizer::ALLOWED_FIELDS, array_keys(self::FORBIDDEN))));
+    }
+
+    /**
+     * A billing address keeps what places it (country, region, postal code, when each looks harmless), never its street
+     * lines or city.
+     */
+    public function testBillingAddressKeepsOnlyWhereItIs(): void
+    {
+        self::assertSame(
+            ['payment_method' => 'card', 'billing_address' => ['line1' => '[removed]', 'line2' => '[removed]', 'city' => '[removed]', 'region' => 'NH', 'postal_code' => '1015CJ', 'country' => 'NL']],
+            LogSanitizer::body(['payment_method' => 'card', 'billing_address' => [
+                'line1' => 'Keizersgracht 1', 'line2' => '2nd floor', 'city' => 'Amsterdam', 'region' => 'NH', 'postal_code' => '1015CJ', 'country' => 'NL',
+            ]]),
+        );
+        self::assertSame(
+            ['billing_address' => ['region' => '[removed]', 'postal_code' => '[removed]', 'country' => 'GB']],
+            LogSanitizer::body(['billing_address' => ['region' => 'Greater London', 'postal_code' => 'SW1A 1AA', 'country' => 'GB']]),
+            'values with spaces are free text',
+        );
+        self::assertSame(['billing_address' => null], LogSanitizer::body(['billing_address' => null]));
     }
 
     public function testASafeFieldInsideAnUnknownContainerIsRemovedWithIt(): void

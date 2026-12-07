@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Routable\Enum;
 
 /**
- * A way to pay besides a card: `payment_method` on create, which the payment page starts at once.
+ * What a hosted payment's page takes, chosen for the customer (`payment_method` on create): a card only, or a way to pay
+ * besides a card, which the page starts at once.
  */
 enum PayMethod: string implements ApiEnum
 {
     use UnknownFallback;
 
+    /** The card form only, on every try: no other way to pay is listed. Saved cards and wallets are cards. */
+    case Card = 'card';
     /** PayPal's own page, where the customer logs in to PayPal or pays by card as PayPal's guest. */
     case PayPal = 'paypal';
     case Klarna = 'klarna';

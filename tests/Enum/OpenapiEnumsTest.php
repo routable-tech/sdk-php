@@ -73,7 +73,7 @@ final class OpenapiEnumsTest extends TestCase
         yield 'PaymentLinkStatus' => [PaymentLinkStatus::class, 'PaymentLinkStatus', null];
         yield 'PaymentStatus' => [PaymentStatus::class, 'PaymentStatus', null];
         yield 'PaymentType' => [PaymentType::class, 'Payment', 'type'];
-        yield 'PayMethod' => [PayMethod::class, 'PayMethod', null];
+        yield 'PayMethod' => [PayMethod::class, 'PaymentMethodChoice', null];
         yield 'PayMethod (payment)' => [PayMethod::class, 'Payment', 'payment_method'];
         yield 'PayMethod (create)' => [PayMethod::class, 'CreatePaymentRequest', 'payment_method'];
         yield 'DisputeState' => [DisputeState::class, 'DisputeState', null];

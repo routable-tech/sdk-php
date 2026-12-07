@@ -89,9 +89,10 @@ final class Payment
      *                                                      say.
      * @param string|null               $paymentLink        The payment link (`plink_…`) a customer opened to make
      *                                                      this payment; null for any other payment.
-     * @param PayMethod|null            $paymentMethod      Hosted payments: the way to pay besides a card it was made
-     *                                                      with (`payment_method` on create), which its page starts at
-     *                                                      once; null for none.
+     * @param PayMethod|null            $paymentMethod      Hosted payments: what it was made to be paid with
+     *                                                      (`payment_method` on create): `Card` only, or a way to pay
+     *                                                      besides a card, which its page starts at once; null for none.
+     * @param BillingAddress|null       $billingAddress     The billing address sent on create; null for none.
      */
     public function __construct(
         public readonly string $id,
@@ -139,6 +140,7 @@ final class Payment
         public readonly ?string $paymentLink = null,
         public readonly ?Dispute $dispute = null,
         public readonly ?PayMethod $paymentMethod = null,
+        public readonly ?BillingAddress $billingAddress = null,
     ) {}
 
     /**
@@ -195,6 +197,7 @@ final class Payment
             paymentLink: Data::nullableString($data, 'payment_link'),
             dispute: Data::nullableObject($data, 'dispute', Dispute::fromArray(...)),
             paymentMethod: Data::nullableEnum($data, 'payment_method', PayMethod::class),
+            billingAddress: Data::nullableObject($data, 'billing_address', BillingAddress::fromArray(...)),
         );
     }
 

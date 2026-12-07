@@ -14,6 +14,18 @@ and the package uses [Semantic Versioning](https://semver.org/).
   `card_token`. Its errors are `payment_method_unavailable`, `payment_method_cant_hold` and
   `payment_method_not_allowed`, thrown as `InvalidRequestException`.
 - `Payment::$paymentMethod`: the `payment_method` a payment was made with, or null.
+- `PayMethod::Card`: `payment_method: card` makes the payment page show the card form only, on every try. It's taken
+  with `save_card`, a subscription and `capture_mode: manual`, like any card payment.
+- `billing_address` on `$routable->payments->create()` (any payment): `country` (required) and any of `line1`, `line2`,
+  `city`, `region`, `postal_code`. Klarna and Trustly start on its country, so the page doesn't ask. A field sent empty
+  is `invalid_billing_address`, thrown as `InvalidRequestException` with `param` naming the field.
+- `Payment::$billingAddress` (`BillingAddress`: `line1`, `line2`, `city`, `region`, `postalCode`, `country`): the
+  address sent on create, or null.
+
+### Changed
+
+- The logger keeps a billing address's `country`, `region` and `postal_code` (when each is a short value without
+  spaces), and `payment_method`; the street lines and city are removed, as before.
 
 ## [0.1.3] - 2026-12-05
 

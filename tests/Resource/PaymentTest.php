@@ -28,6 +28,7 @@ use Routable\Enum\PaymentType;
 use Routable\Enum\PayMethod;
 use Routable\Enum\SkipReason;
 use Routable\Exception\UnexpectedValueException;
+use Routable\Resource\BillingAddress;
 use Routable\Resource\Payment;
 use Routable\Resource\PaymentCard;
 use Routable\Tests\Support\Fixture;
@@ -330,6 +331,7 @@ final class PaymentTest extends TestCase
      */
     public static function paymentMethods(): iterable
     {
+        yield 'card only' => [['payment_method' => 'card'], PayMethod::Card];
         yield 'paypal' => [['payment_method' => 'paypal'], PayMethod::PayPal];
         yield 'klarna' => [['payment_method' => 'klarna'], PayMethod::Klarna];
         yield 'one this version does not know' => [['payment_method' => 'cash_app'], PayMethod::Unknown];
@@ -344,6 +346,46 @@ final class PaymentTest extends TestCase
     public function testPaymentMethod(array $fields, ?PayMethod $expected): void
     {
         self::assertSame($expected, Payment::fromArray(Fixture::with('payment_minimal', $fields))->paymentMethod);
+    }
+
+    public function testBillingAddress(): void
+    {
+        $p = Payment::fromArray(Fixture::with('payment_minimal', ['billing_address' => [
+            'line1' => 'Keizersgracht 1', 'line2' => null, 'city' => 'Amsterdam', 'region' => null, 'postal_code' => '1015 CJ', 'country' => 'NL',
+        ]]));
+
+        self::assertInstanceOf(BillingAddress::class, $p->billingAddress);
+        self::assertSame('Keizersgracht 1', $p->billingAddress->line1);
+        self::assertNull($p->billingAddress->line2);
+        self::assertSame('Amsterdam', $p->billingAddress->city);
+        self::assertNull($p->billingAddress->region);
+        self::assertSame('1015 CJ', $p->billingAddress->postalCode);
+        self::assertSame('NL', $p->billingAddress->country);
+        self::assertSame('NL', $p->billingAddress->raw['country']);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function noBillingAddress(): iterable
+    {
+        yield 'null' => [['billing_address' => null]];
+        yield 'left out (an older API)' => [[]];
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    #[DataProvider('noBillingAddress')]
+    public function testNoBillingAddress(array $fields): void
+    {
+        self::assertNull(Payment::fromArray(Fixture::with('payment_minimal', $fields))->billingAddress);
+    }
+
+    public function testABillingAddressWithoutACountryIsRefused(): void
+    {
+        $this->expectException(UnexpectedValueException::class);
+        Payment::fromArray(Fixture::with('payment_minimal', ['billing_address' => ['line1' => 'x']]));
     }
 
     public function testACardPaidByPayPal(): void

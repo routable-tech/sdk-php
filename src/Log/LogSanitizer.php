@@ -93,6 +93,12 @@ final class LogSanitizer
         'last_operation_error',
         'authentication',
         'next_action',
+        // A payment's billing address keeps where it is, never its street lines or city
+        'billing_address',
+        'country',
+        'region',
+        'postal_code',
+        'payment_method',
     ];
 
     private const MAX_DEPTH = 16;
