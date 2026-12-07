@@ -5,6 +5,8 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-07
+
 ### Added
 
 - PayPal: `Connector::PayPal` and `CardSource::PayPal`. Both read as `Unknown` before.
