@@ -25,6 +25,7 @@ use Routable\Enum\Mode;
 use Routable\Enum\OperationType;
 use Routable\Enum\PaymentStatus;
 use Routable\Enum\PaymentType;
+use Routable\Enum\PayMethod;
 use Routable\Enum\SkipReason;
 use Routable\Exception\UnexpectedValueException;
 use Routable\Resource\Payment;
@@ -313,6 +314,7 @@ final class PaymentTest extends TestCase
         yield 'stripe' => ['stripe', Connector::Stripe];
         yield 'airwallex' => ['airwallex', Connector::Airwallex];
         yield 'whop' => ['whop', Connector::Whop];
+        yield 'paypal' => ['paypal', Connector::PayPal];
     }
 
     #[DataProvider('connectors')]
@@ -321,6 +323,34 @@ final class PaymentTest extends TestCase
         $data = Fixture::set(Fixture::json('payment_full'), 'attempts.0.connector', $value);
 
         self::assertSame($expected, Payment::fromArray($data)->attempts[0]->connector);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, PayMethod|null}>
+     */
+    public static function paymentMethods(): iterable
+    {
+        yield 'paypal' => [['payment_method' => 'paypal'], PayMethod::PayPal];
+        yield 'klarna' => [['payment_method' => 'klarna'], PayMethod::Klarna];
+        yield 'one this version does not know' => [['payment_method' => 'cash_app'], PayMethod::Unknown];
+        yield 'null: none' => [['payment_method' => null], null];
+        yield 'left out: none' => [[], null];
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    #[DataProvider('paymentMethods')]
+    public function testPaymentMethod(array $fields, ?PayMethod $expected): void
+    {
+        self::assertSame($expected, Payment::fromArray(Fixture::with('payment_minimal', $fields))->paymentMethod);
+    }
+
+    public function testACardPaidByPayPal(): void
+    {
+        $data = Fixture::set(Fixture::json('payment_full'), 'cards.0.source', 'paypal');
+
+        self::assertSame(CardSource::PayPal, Payment::fromArray($data)->cards[0]->source);
     }
 
     public function testPendingCancelHasNoAmount(): void
@@ -543,7 +573,7 @@ final class PaymentTest extends TestCase
     {
         $data = Fixture::json('payment_full');
         $data = Fixture::set($data, 'cards.0.brand', 'rupay');
-        $data = Fixture::set($data, 'cards.0.source', 'paypal');
+        $data = Fixture::set($data, 'cards.0.source', 'cash_app');
         $data = Fixture::set($data, 'attempts.0.connector', 'worldpay');
         $data = Fixture::set($data, 'attempts.0.status', 'timed_out');
         $data = Fixture::set($data, 'skipped_mids.0.reason', 'maintenance');

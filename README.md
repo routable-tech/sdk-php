@@ -86,6 +86,11 @@ if ($payment->status === PaymentStatus::Succeeded) {
 To save the card for later charges, send `'save_card' => true` with a `customer` (and `card_usage`, e.g.
 `CardUsage::Recurring`). The approved card's token is then on `$payment->card->token`.
 
+To send the customer straight to a way to pay besides a card, add `'payment_method' => PayMethod::PayPal` (or
+`Klarna`, `Ideal`, `Bancontact`, `P24`, `Trustly`): the payment page starts it at once, and offers every way to pay if
+it fails. The routing profile needs an active MID that runs it in `currency` (`payment_method_unavailable`
+otherwise). It can't be used with `save_card`.
+
 ## Card fields (otok_)
 
 In Pro, the card fields (`elements.js`) on your own page take your account's public key (`pk_test_…` / `pk_live_…`,

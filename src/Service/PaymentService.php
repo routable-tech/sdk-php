@@ -9,6 +9,7 @@ use Routable\Enum\CardUsage;
 use Routable\Enum\MitReason;
 use Routable\Enum\PaymentStatus;
 use Routable\Enum\PaymentType;
+use Routable\Enum\PayMethod;
 use Routable\Exception\ApiException;
 use Routable\Exception\AuthenticationException;
 use Routable\Exception\ConflictException;
@@ -80,6 +81,7 @@ final class PaymentService extends AbstractService
      *     capture_mode?: CaptureMode|'automatic'|'manual',
      *     routing_profile?: string,
      *     checkout_brand?: string,
+     *     payment_method?: PayMethod|'paypal'|'klarna'|'ideal'|'bancontact'|'p24'|'trustly',
      *     sync?: bool,
      *     description?: string,
      *     metadata?: array<string, string>,
@@ -95,6 +97,8 @@ final class PaymentService extends AbstractService
      *     `expires_in`, `locale`, `checkout_brand`.
      *   - Hosted payments: `return_url` (required, https), `cancel_url`, `expires_in` (300–604800 s), `locale`,
      *     `checkout_brand`, `save_card` (needs `customer`) and `card_usage` (with `save_card`; default `unscheduled`).
+     *     `payment_method`: a way to pay besides a card, which the payment page starts at once (`paypal`: PayPal's own
+     *     page); if it fails, the page offers every way to pay. Not with `save_card`, nor with `card_token`.
      *   - Either: `capture_mode` (default `automatic`), `routing_profile`, `description` (≤ 255), `metadata` (≤ 50
      *     keys; never card data), `items` (≤ 50 lines the payment page lists; `quantity × unit_amount` of every line
      *     must add up to `amount`, a discount is a negative `unit_amount`).
@@ -105,7 +109,12 @@ final class PaymentService extends AbstractService
      *                                 payments also `card_not_found`, `card_customer_mismatch`, `card_expired`,
      *                                 `card_usage_mismatch`, `no_stored_credential`, `card_do_not_retry`; for
      *                                 card-fields payments `card_not_found`, `card_token_used` (a payment used it
-     *                                 already) and `card_token_expired` (past its 30 minutes), all on `card_token`.
+     *                                 already) and `card_token_expired` (past its 30 minutes), all on `card_token`;
+     *                                 `currency_not_accepted` (no active MID of the routing profile takes `currency`);
+     *                                 with `payment_method`, `payment_method_unavailable` (no active MID runs it in
+     *                                 `currency`), `payment_method_cant_hold` (it takes the money at once, so not with
+     *                                 `capture_mode: manual`; all but `paypal` and `klarna`) and
+     *                                 `payment_method_not_allowed` (with `save_card`).
      * @throws PermissionException     `mode_not_supported` (an `otok_` in Lite) or `feature_not_in_plan`.
      * @throws NotFoundException       No such `routing_profile`, `checkout_brand` or `customer.id`.
      * @throws IdempotencyException    `idempotency_key_reused`: the key was used for a different request.

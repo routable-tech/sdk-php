@@ -12,6 +12,7 @@ use Routable\Enum\MitReason;
 use Routable\Enum\Mode;
 use Routable\Enum\PaymentStatus;
 use Routable\Enum\PaymentType;
+use Routable\Enum\PayMethod;
 use Routable\Exception\UnexpectedValueException;
 use Routable\Internal\Data;
 
@@ -88,6 +89,9 @@ final class Payment
      *                                                      say.
      * @param string|null               $paymentLink        The payment link (`plink_…`) a customer opened to make
      *                                                      this payment; null for any other payment.
+     * @param PayMethod|null            $paymentMethod      Hosted payments: the way to pay besides a card it was made
+     *                                                      with (`payment_method` on create), which its page starts at
+     *                                                      once; null for none.
      */
     public function __construct(
         public readonly string $id,
@@ -134,6 +138,7 @@ final class Payment
         public readonly Mode $mode = Mode::Pro,
         public readonly ?string $paymentLink = null,
         public readonly ?Dispute $dispute = null,
+        public readonly ?PayMethod $paymentMethod = null,
     ) {}
 
     /**
@@ -189,6 +194,7 @@ final class Payment
             mode: Data::nullableEnum($data, 'mode', Mode::class) ?? Mode::Pro,
             paymentLink: Data::nullableString($data, 'payment_link'),
             dispute: Data::nullableObject($data, 'dispute', Dispute::fromArray(...)),
+            paymentMethod: Data::nullableEnum($data, 'payment_method', PayMethod::class),
         );
     }
 

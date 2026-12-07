@@ -159,7 +159,7 @@ final class RoutingProfileTest extends TestCase
         $data = Fixture::json('routing_profile');
         $data = Fixture::set($data, 'rules.0.when.brand', ['visa', 'elo']);
         $data = Fixture::set($data, 'rules.0.when.payment_type', ['recurring']);
-        $data = Fixture::set($data, 'rules.0.when.card_source', ['paypal']);
+        $data = Fixture::set($data, 'rules.0.when.card_source', ['cash_app']);
         $data = Fixture::set($data, 'rules.0.candidates.strategy', 'least_cost');
         $data = Fixture::set($data, 'cascade.retry_on', ['soft_decline', 'network_timeout']);
         $profile = RoutingProfile::fromArray($data);

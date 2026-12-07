@@ -11,6 +11,7 @@ use Routable\Enum\MitReason;
 use Routable\Enum\OperationType;
 use Routable\Enum\PaymentStatus;
 use Routable\Enum\PaymentType;
+use Routable\Enum\PayMethod;
 use Routable\Exception\ApiException;
 use Routable\Exception\ConflictException;
 use Routable\Exception\InvalidArgumentException;
@@ -216,6 +217,65 @@ final class PaymentServiceTest extends ApiTestCase
 
         self::assertSame('/payments?payment_link=plink_5Rt8mN2pQ7rS1tUv3wY6zB8c&limit=10', self::pathOf($this->http->lastRequest()->url));
         self::assertSame('plink_5Rt8mN2pQ7rS1tUv3wY6zB8c', $page->data[0]->paymentLink);
+    }
+
+    /**
+     * @return iterable<string, array{PayMethod|'paypal'}>
+     */
+    public static function paymentMethodParams(): iterable
+    {
+        yield 'as the enum' => [PayMethod::PayPal];
+        yield 'as its value' => ['paypal'];
+    }
+
+    /**
+     * @param PayMethod|'paypal' $method
+     */
+    #[DataProvider('paymentMethodParams')]
+    public function testCreateWithAPaymentMethod(PayMethod|string $method): void
+    {
+        $this->http->queueJson(201, Fixture::with('payment_created', ['payment_method' => 'paypal']));
+
+        $payment = $this->routable->payments->create([
+            'amount' => 4999,
+            'currency' => 'EUR',
+            'return_url' => 'https://shop.example.com/return',
+            'payment_method' => $method,
+        ]);
+
+        self::assertSame([
+            'amount' => 4999,
+            'currency' => 'EUR',
+            'return_url' => 'https://shop.example.com/return',
+            'payment_method' => 'paypal',
+        ], $this->http->lastJsonBody());
+        self::assertSame(PayMethod::PayPal, $payment->paymentMethod);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function paymentMethodErrors(): iterable
+    {
+        yield 'no MID runs it' => ['payment_method_unavailable', 'payment_method'];
+        yield 'takes the money at once' => ['payment_method_cant_hold', 'payment_method'];
+        yield 'with save_card' => ['payment_method_not_allowed', 'payment_method'];
+        yield 'currency not accepted' => ['currency_not_accepted', 'currency'];
+    }
+
+    #[DataProvider('paymentMethodErrors')]
+    public function testPaymentMethodErrorsAreInvalidRequests(string $code, string $param): void
+    {
+        $this->http->queueError(422, 'invalid_request_error', $code, $param);
+
+        try {
+            $this->routable->payments->create(['amount' => 4999, 'currency' => 'EUR', 'return_url' => 'https://shop.example.com/r', 'payment_method' => 'paypal']);
+            self::fail('Expected InvalidRequestException');
+        } catch (InvalidRequestException $e) {
+            self::assertSame($code, $e->errorCode);
+            self::assertSame($param, $e->param);
+        }
+        self::assertCount(1, $this->http->requests, 'not retried');
     }
 
     public function testCreateWithItems(): void

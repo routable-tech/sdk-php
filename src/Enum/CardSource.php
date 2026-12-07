@@ -17,7 +17,8 @@ enum CardSource: string implements ApiEnum
     case SavedCard = 'saved_card';
     case ApplePay = 'apple_pay';
     case GooglePay = 'google_pay';
-    /** Ways to pay besides a card, picked on the hosted checkout page. */
+    /** Ways to pay besides a card, picked on the hosted checkout page or sent as `payment_method` on create. */
+    case PayPal = 'paypal';
     case Klarna = 'klarna';
     case Ideal = 'ideal';
     case Bancontact = 'bancontact';

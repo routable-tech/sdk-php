@@ -29,6 +29,7 @@ use Routable\Enum\OperationType;
 use Routable\Enum\PaymentLinkStatus;
 use Routable\Enum\PaymentStatus;
 use Routable\Enum\PaymentType;
+use Routable\Enum\PayMethod;
 use Routable\Enum\RefundFailureCode;
 use Routable\Enum\RefundReason;
 use Routable\Enum\RefundSource;
@@ -72,6 +73,9 @@ final class OpenapiEnumsTest extends TestCase
         yield 'PaymentLinkStatus' => [PaymentLinkStatus::class, 'PaymentLinkStatus', null];
         yield 'PaymentStatus' => [PaymentStatus::class, 'PaymentStatus', null];
         yield 'PaymentType' => [PaymentType::class, 'Payment', 'type'];
+        yield 'PayMethod' => [PayMethod::class, 'PayMethod', null];
+        yield 'PayMethod (payment)' => [PayMethod::class, 'Payment', 'payment_method'];
+        yield 'PayMethod (create)' => [PayMethod::class, 'CreatePaymentRequest', 'payment_method'];
         yield 'DisputeState' => [DisputeState::class, 'DisputeState', null];
         yield 'RefundFailureCode' => [RefundFailureCode::class, 'Refund', 'failure_code'];
         yield 'RefundReason' => [RefundReason::class, 'Refund', 'reason'];

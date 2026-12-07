@@ -5,6 +5,16 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- PayPal: `Connector::PayPal` and `CardSource::PayPal`. Both read as `Unknown` before.
+- `payment_method` on `$routable->payments->create()` (hosted payments): a way to pay besides a card, as the new
+  `PayMethod` enum (`PayPal`, `Klarna`, `Ideal`, `Bancontact`, `P24`, `Trustly`) or its value. The payment page starts
+  it at once (`paypal`: PayPal's own page); if it fails, the page offers every way to pay. Not with `save_card` or
+  `card_token`. Its errors are `payment_method_unavailable`, `payment_method_cant_hold` and
+  `payment_method_not_allowed`, thrown as `InvalidRequestException`.
+- `Payment::$paymentMethod`: the `payment_method` a payment was made with, or null.
+
 ## [0.1.3] - 2026-12-05
 
 ### Added
