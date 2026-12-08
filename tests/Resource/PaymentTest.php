@@ -440,6 +440,35 @@ final class PaymentTest extends TestCase
         self::assertSame($reason, $p->cancellationReason?->value);
     }
 
+    /**
+     * @return array<string, array{0: array<string, mixed>, 1: ?string, 2: ?string, 3: ?string}>
+     */
+    public static function customerDetails(): array
+    {
+        return [
+            'the page\'s'            => [['email' => 'ada@example.com', 'name' => 'Ada Lovelace', 'phone' => null], 'ada@example.com', 'Ada Lovelace', null],
+            'sent, a name and phone' => [['email' => null, 'name' => 'Ada', 'phone' => '+447946095800'], null, 'Ada', '+447946095800'],
+            'before phone was sent'  => [['email' => 'ada@example.com', 'name' => null], 'ada@example.com', null, null],
+        ];
+    }
+
+    /**
+     * customer_details as sent with customer.create false: each detail may be null.
+     *
+     * @param array<string, mixed> $details
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('customerDetails')]
+    public function testCustomerDetails(array $details, ?string $email, ?string $name, ?string $phone): void
+    {
+        $data                     = Fixture::json('payment_created');
+        $data['customer_details'] = $details;
+        $p                        = Payment::fromArray($data);
+
+        self::assertSame($email, $p->customerDetails?->email);
+        self::assertSame($name, $p->customerDetails?->name);
+        self::assertSame($phone, $p->customerDetails?->phone);
+    }
+
     public function testCreatedHostedPayment(): void
     {
         $p = Payment::fromArray(Fixture::json('payment_created'));

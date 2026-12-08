@@ -63,6 +63,7 @@ final class PaymentService extends AbstractService
      *     amount: int,
      *     currency: string,
      *     customer?: array{
+     *         create?: bool,
      *         id?: string,
      *         email?: string,
      *         name?: string,
@@ -97,7 +98,10 @@ final class PaymentService extends AbstractService
      * } $params The payment, as `CreatePaymentRequest`:
      *   - `amount`: minor units, 1 to 999999999 (4999 = 49.99). `currency`: ISO 4217, upper case.
      *   - `customer`: `['id' => 'cus_…']` for one of your customers, or a new customer's details with an `email`
-     *     (and `name`, `phone`, `metadata`). Leave it out for a guest.
+     *     (and `name`, `phone`, `metadata`). Leave it out for a guest, or send what you have of a guest's details
+     *     with no customer kept: `['create' => false, 'email' => …, 'name' => …, 'phone' => …]`, each optional (no
+     *     `id`; `metadata` is ignored). They're the payment's `customer_details` until the customer confirms on the
+     *     payment page, which fills them in.
      *   - Card-token payments: `card_token` (`tok_…`) and `type` (`cit` customer present / `mit` merchant-initiated),
      *     `mit_reason` (with `mit`; defaults to the card's usage), `sync`.
      *   - Card-fields payments: `card_token` (`otok_…`), `return_url` (required), `sync`, and `save_card` (needs

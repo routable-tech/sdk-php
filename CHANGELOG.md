@@ -5,6 +5,16 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `customer.create` on `payments->create()`: `false` sends what you have of a guest's `email`, `name` and `phone` with no
+  customer kept; they're the payment's `customerDetails` until the customer confirms on the payment page.
+- `CustomerDetails::$phone`.
+
+### Changed
+
+- `CustomerDetails::$email` is nullable: details sent with `customer.create: false` may have none.
+
 ## [0.1.4] - 2026-12-07
 
 ### Added

@@ -55,7 +55,7 @@ final class Payment
      *                                                      customer for 3-D Secure.
      * @param MitReason|null            $mitReason          An `mit`'s stored-credential reason.
      * @param string|null               $customer           The customer (`cus_…`) named on create; null for a guest.
-     * @param CustomerDetails|null      $customerDetails    Who paid, once the first card was confirmed.
+     * @param CustomerDetails|null      $customerDetails    Who paid, once the first card was confirmed (from create with `customer.create: false`).
      * @param CardUsage|null            $cardUsage          With `saveCard` only: how the saved card will be used.
      * @param Checkout|null             $checkout           Hosted payments: the checkout link. Card-fields payments:
      *                                                      the `returnUrl` for 3-D Secure, with no `url`.
