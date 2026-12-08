@@ -5,6 +5,8 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-08
+
 ### Added
 
 - `customer.create` on `payments->create()`: `false` sends what you have of a guest's `email`, `name` and `phone` with no
