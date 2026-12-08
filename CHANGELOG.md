@@ -5,6 +5,13 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- `CheckoutBrand::$routingProfile`. Checkout brands no longer route payments: a payment routes on its own
+  `routing_profile`, else the account's default profile, whatever its brand, and the API no longer sends
+  `routing_profile` on a brand. Breaking: code that read it must stop. Earlier versions read the missing field as null,
+  so they keep working. Release this as 0.2.0.
+
 ## [0.1.5] - 2026-12-08
 
 ### Added

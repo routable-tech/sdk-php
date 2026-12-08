@@ -28,7 +28,6 @@ final class CheckoutBrandTest extends TestCase
         self::assertTrue($brand->logo->has(LogoVariant::Dark));
         self::assertSame($data['logo'], $brand->logo->raw);
         self::assertTrue($brand->showSavedCards);
-        self::assertSame('rp_9xK2mN4pQ7rS1tUv3wY6zB8c', $brand->routingProfile);
         self::assertTrue($brand->isDefault);
         self::assertSame(5, $brand->version);
         self::assertSame('2026-10-01T08:00:00+00:00', $brand->createdAt->format(\DATE_ATOM));
@@ -46,10 +45,23 @@ final class CheckoutBrandTest extends TestCase
         self::assertNull($brand->logo->dark);
         self::assertFalse($brand->logo->has(LogoVariant::Light));
         self::assertFalse($brand->logo->has(LogoVariant::Dark));
-        self::assertNull($brand->routingProfile, 'the default profile');
         self::assertFalse($brand->showSavedCards);
         self::assertFalse($brand->isDefault);
         self::assertTrue($brand->livemode);
+    }
+
+    /**
+     * A brand is the payment page's look only: it never routes payments, so it has no routing profile. An answer from
+     * before brands stopped routing still reads, its profile left in raw.
+     */
+    public function testABrandHasNoRoutingProfile(): void
+    {
+        self::assertFalse(property_exists(CheckoutBrand::class, 'routingProfile'));
+
+        $old = Fixture::with('checkout_brand', ['routing_profile' => 'rp_9xK2mN4pQ7rS1tUv3wY6zB8c']);
+        $brand = CheckoutBrand::fromArray($old);
+
+        self::assertSame('rp_9xK2mN4pQ7rS1tUv3wY6zB8c', $brand->raw['routing_profile']);
     }
 
     public function testLightOnly(): void

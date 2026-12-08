@@ -9,7 +9,7 @@ use Routable\Internal\Data;
 
 /**
  * A checkout brand: how the payment page looks for a payment (name, logo, button color) and its checkout
- * settings.
+ * settings. A brand never routes payments: a payment routes on its own `routing_profile`, else the account's default.
  *
  * Brands are set up in the dashboard (Configuration → Checkout brands); the API reads them, for the
  * `checkout_brand` a payment names.
@@ -28,8 +28,6 @@ final class CheckoutBrand
      * @param CheckoutBrandLogo    $logo             Where to fetch each logo.
      * @param bool                 $showSavedCards   Whether a returning customer is offered their saved cards; always
      *                                               false on a Lite account, which has no vault.
-     * @param string|null          $routingProfile   The routing profile (`rp_…`) this brand's payments use when they
-     *                                               name none; null for the default profile.
      * @param bool                 $isDefault        The brand payments use when they name none; an account has one.
      * @param int                  $version          Changes with each edit; the retrieve answer's `ETag`, quoted.
      * @param \DateTimeImmutable   $createdAt        When it was created.
@@ -44,7 +42,6 @@ final class CheckoutBrand
         public readonly ?string $buttonColor,
         public readonly CheckoutBrandLogo $logo,
         public readonly bool $showSavedCards,
-        public readonly ?string $routingProfile,
         public readonly bool $isDefault,
         public readonly int $version,
         public readonly \DateTimeImmutable $createdAt,
@@ -69,7 +66,6 @@ final class CheckoutBrand
             buttonColor: Data::nullableString($data, 'button_color'),
             logo: Data::object($data, 'logo', CheckoutBrandLogo::fromArray(...)),
             showSavedCards: Data::bool($data, 'show_saved_cards'),
-            routingProfile: Data::nullableString($data, 'routing_profile'),
             isDefault: Data::bool($data, 'is_default'),
             version: Data::int($data, 'version'),
             createdAt: Data::dateTime($data, 'created_at'),
