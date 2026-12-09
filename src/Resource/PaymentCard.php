@@ -38,6 +38,8 @@ final class PaymentCard
      * @param CardFunding|null     $funding       Credit, debit or prepaid, when known.
      * @param Decline|null         $decline       Why it was declined, when it was.
      * @param array<string, mixed> $raw           The object as the API sent it.
+     * @param string|null          $coin          A `crypto` card's coin, on its network, as the gateway names it
+     *                                            (`usdttrc20`); null for any other.
      */
     public function __construct(
         public readonly int $seq,
@@ -55,6 +57,7 @@ final class PaymentCard
         public readonly ?CardFunding $funding,
         public readonly ?Decline $decline,
         public readonly array $raw,
+        public readonly ?string $coin = null,
     ) {}
 
     /**
@@ -82,6 +85,7 @@ final class PaymentCard
             funding: Data::nullableEnum($data, 'funding', CardFunding::class),
             decline: Data::nullableObject($data, 'decline', Decline::fromArray(...)),
             raw: $data,
+            coin: Data::nullableString($data, 'coin'),
         );
     }
 }

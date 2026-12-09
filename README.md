@@ -87,10 +87,16 @@ To save the card for later charges, send `'save_card' => true` with a `customer`
 `CardUsage::Recurring`). The approved card's token is then on `$payment->card->token`.
 
 To send the customer straight to a way to pay besides a card, add `'payment_method' => PayMethod::PayPal` (or
-`Klarna`, `Afterpay`, `Affirm`, `AmazonPay`, `CashApp`, `Ideal`, `Bancontact`, `P24`, `Trustly`): the payment page
-starts it at once, and offers every way to pay if it fails. The routing profile needs an active MID that runs it in
-`currency` and for `amount`, as each method takes its own currencies and amounts (`payment_method_unavailable`
-otherwise). It can't be used with `save_card`. `PayMethod::Card` shows the card form only, on every try.
+`Klarna`, `Afterpay`, `Affirm`, `AmazonPay`, `CashApp`, `Ideal`, `Bancontact`, `P24`, `Trustly`, `Multibanco`,
+`KakaoPay`, `Crypto`): the payment page starts it at once, and offers every way to pay if it fails. The routing profile
+needs an active MID that runs it in `currency` and for `amount`, as each method takes its own currencies and amounts
+(`payment_method_unavailable` otherwise). It can't be used with `save_card`. `PayMethod::Card` shows the card form only,
+on every try.
+
+With `PayMethod::Crypto` the page opens on the coin picker; the customer sends the transfer from the page
+(`$payment->nextAction->crypto` while it waits). Once coins are seen the payment is `processing` while they're
+confirmed, and the attempt's `crypto` says what arrived (`receivedAmount`, `transactionHash`). Less than due fails the
+payment with `FailureCode::Underpaid`: a partial order, for the customer to settle with you.
 
 Send the customer's address, when you have it, as `billing_address` (`country` required, the rest as you have them):
 

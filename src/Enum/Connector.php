@@ -25,6 +25,8 @@ enum Connector: string implements ApiEnum
     case Whop = 'whop';
     /** PayPal, straight: one MID is one REST app of a PayPal business account. It takes no cards, only PayPal. */
     case PayPal = 'paypal';
+    /** NOWPayments: one MID is one NOWPayments account. It takes no cards, only crypto. */
+    case NowPayments = 'nowpayments';
     /** A connector this SDK version doesn't know. */
     case Unknown = 'unknown';
 }

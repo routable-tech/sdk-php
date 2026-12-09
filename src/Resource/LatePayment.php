@@ -17,11 +17,14 @@ final class LatePayment
      * @param \DateTimeImmutable   $receivedAt       When the gateway reported it.
      * @param string|null          $gatewayReference The gateway's reference for the payment.
      * @param array<string, mixed> $raw              The object as the API sent it.
+     * @param int|null             $amountReceived   What it's worth, in minor units of the payment's currency, as
+     *                                               the gateway's notice said; null when it gave none.
      */
     public function __construct(
         public readonly \DateTimeImmutable $receivedAt,
         public readonly ?string $gatewayReference,
         public readonly array $raw,
+        public readonly ?int $amountReceived = null,
     ) {}
 
     /**
@@ -37,6 +40,7 @@ final class LatePayment
             receivedAt: Data::dateTime($data, 'received_at'),
             gatewayReference: Data::nullableString($data, 'gateway_reference'),
             raw: $data,
+            amountReceived: Data::nullableInt($data, 'amount_received'),
         );
     }
 }

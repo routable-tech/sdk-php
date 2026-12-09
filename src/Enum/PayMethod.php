@@ -30,6 +30,8 @@ enum PayMethod: string implements ApiEnum
     /** Multibanco (Portugal): on Stripe the customer gets a voucher to pay at a cash machine or in their bank's app (`nextAction->voucher`). */
     case Multibanco = 'multibanco';
     case KakaoPay = 'kakao_pay';
+    /** A crypto transfer: the customer picks the coin and its network on the payment page, and sends it from there (`nextAction->crypto`). */
+    case Crypto = 'crypto';
     /** A value this SDK version doesn't know. */
     case Unknown = 'unknown';
 }

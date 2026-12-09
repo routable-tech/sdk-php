@@ -36,6 +36,8 @@ final class Attempt
      * @param array<string, mixed> $raw                  The object as the API sent it.
      * @param string|null          $routingRule          The name of the routing rule that chose the MID, as it was
      *                                                   called when the card was added; null when no rule is known.
+     * @param AttemptCrypto|null   $crypto               A crypto attempt's transfer: what was asked, where, and what
+     *                                                   arrived; null on any other attempt.
      */
     public function __construct(
         public readonly string $id,
@@ -56,6 +58,7 @@ final class Attempt
         public readonly ?LatePayment $latePayment,
         public readonly array $raw,
         public readonly ?string $routingRule = null,
+        public readonly ?AttemptCrypto $crypto = null,
     ) {}
 
     /**
@@ -86,6 +89,7 @@ final class Attempt
             latePayment: Data::nullableObject($data, 'late_payment', LatePayment::fromArray(...)),
             raw: $data,
             routingRule: Data::nullableString($data, 'routing_rule'),
+            crypto: Data::nullableObject($data, 'crypto', AttemptCrypto::fromArray(...)),
         );
     }
 }

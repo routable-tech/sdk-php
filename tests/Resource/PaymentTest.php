@@ -29,6 +29,7 @@ use Routable\Enum\PayMethod;
 use Routable\Enum\SkipReason;
 use Routable\Exception\UnexpectedValueException;
 use Routable\Resource\BillingAddress;
+use Routable\Resource\LatePayment;
 use Routable\Resource\Payment;
 use Routable\Resource\PaymentCard;
 use Routable\Tests\Support\Fixture;
@@ -216,6 +217,52 @@ final class PaymentTest extends TestCase
         foreach (['nextAction', 'mitReason', 'customer', 'paymentLink', 'customerDetails', 'cardUsage', 'checkout', 'clientSecret', 'card', 'decline', 'cancellationReason', 'routingProfile', 'checkoutBrand', 'approvedMid', 'baseAmount', 'baseCurrency', 'exchangeRate', 'failureCode', 'failureMessage', 'description', 'captureBefore', 'pendingOperation', 'lastOperationError'] as $property) {
             self::assertNull($p->{$property}, $property);
         }
+    }
+
+    /**
+     * amount_received: what the payment has received in minor units of its currency; null when coins arrived that the
+     * gateway gave no value for, and when talking to an API from before the field.
+     *
+     * @return iterable<string, array{array<string, mixed>, list<string>, int|null}>
+     */
+    public static function amountsReceived(): iterable
+    {
+        yield 'captured' => [['amount_received' => 4999], [], 4999];
+        yield 'overpaid crypto' => [['amount_received' => 5980], [], 5980];
+        yield 'nothing yet' => [['amount_received' => 0], [], 0];
+        yield 'no value for the coins' => [['amount_received' => null], [], null];
+        yield 'an API from before it' => [[], ['amount_received'], null];
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     * @param list<string>         $without
+     */
+    #[DataProvider('amountsReceived')]
+    public function testAmountReceived(array $fields, array $without, ?int $expected): void
+    {
+        self::assertSame($expected, Payment::fromArray(Fixture::with('payment_minimal', $fields, $without))->amountReceived);
+    }
+
+    public function testAmountReceivedOfTheWrongShape(): void
+    {
+        $this->expectException(UnexpectedValueException::class);
+        Payment::fromArray(Fixture::with('payment_minimal', ['amount_received' => '4999']));
+    }
+
+    public function testLatePaymentAmountReceived(): void
+    {
+        self::assertSame(4999, self::lateAmount(['amount_received' => 4999]));
+        self::assertNull(self::lateAmount(['amount_received' => null]), 'the gateway gave no value');
+        self::assertNull(self::lateAmount([]), 'an API from before it');
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private static function lateAmount(array $fields): ?int
+    {
+        return LatePayment::fromArray(array_merge(['received_at' => '2026-10-11T10:00:00Z'], $fields))->amountReceived;
     }
 
     public function testManualCaptureFieldsMayBeAbsent(): void
@@ -606,6 +653,74 @@ final class PaymentTest extends TestCase
         self::assertNull($bare->nextAction?->voucher?->entity);
         self::assertNull($bare->nextAction?->voucher?->url);
         self::assertNull(Payment::fromArray(Fixture::with('payment_minimal', ['next_action' => ['type' => 'three_d_secure', 'expires_at' => '2026-11-05T10:10:00Z']]))->nextAction?->voucher);
+    }
+
+    public function testNextActionCrypto(): void
+    {
+        $transfer = ['coin' => 'xrp', 'network' => 'xrp', 'address' => 'rXYZabc', 'memo' => '1234567', 'amount' => '25.104', 'price_amount' => 4999,
+            'price_currency' => 'USD', 'expires_at' => '2026-11-16T10:20:00Z', 'received_amount' => null];
+        $p = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'requires_action',
+            'next_action' => ['type' => 'crypto', 'expires_at' => '2026-11-16T10:20:00Z', 'crypto' => $transfer]]));
+
+        $c = $p->nextAction?->crypto;
+        self::assertSame('crypto', $p->nextAction?->type);
+        self::assertNull($p->nextAction->url, 'sent from the payment page: no link');
+        self::assertSame('xrp', $c?->coin);
+        self::assertSame('xrp', $c->network);
+        self::assertSame('rXYZabc', $c->address);
+        self::assertSame('1234567', $c->memo);
+        self::assertSame('25.104', $c->amount, 'a decimal string, never a float');
+        self::assertSame(4999, $c->priceAmount);
+        self::assertSame('USD', $c->priceCurrency);
+        self::assertSame('2026-11-16T10:20:00+00:00', $c->expiresAt->format(\DATE_ATOM));
+        self::assertNull($c->receivedAmount);
+        self::assertNull($p->nextAction->voucher);
+
+        $bare = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'requires_action',
+            'next_action' => ['type' => 'crypto', 'expires_at' => '2026-11-16T10:20:00Z', 'crypto' => ['network' => null, 'memo' => null] + $transfer]]));
+        self::assertNull($bare->nextAction?->crypto?->network);
+        self::assertNull($bare->nextAction?->crypto?->memo);
+        self::assertNull(Payment::fromArray(Fixture::with('payment_minimal', ['next_action' => ['type' => 'three_d_secure', 'expires_at' => '2026-11-05T10:10:00Z']]))->nextAction?->crypto);
+    }
+
+    /** Coins seen: processing with no next action, the attempt saying what arrived; then paid, or failed as underpaid. */
+    public function testCryptoPayment(): void
+    {
+        $card = ['seq' => 1, 'source' => 'crypto', 'outcome' => 'processing', 'token' => null, 'brand' => 'unknown', 'bin' => '', 'last4' => '',
+            'exp_month' => 0, 'exp_year' => 0, 'route_plan' => ['mid_np01'], 'submitted_at' => '2026-11-16T10:00:00Z', 'coin' => 'usdttrc20'];
+        $sent = ['coin' => 'usdttrc20', 'network' => 'trx', 'address' => 'TXYZabc123', 'memo' => null, 'amount' => '25.104',
+            'received_amount' => '25.104', 'transaction_hash' => null, 'underpaid' => false];
+        $attempt = ['id' => 'att_1', 'seq' => 1, 'card_seq' => 1, 'mid' => 'mid_np01', 'connector' => 'nowpayments', 'status' => 'requires_action',
+            'created_at' => '2026-11-16T10:00:00Z', 'crypto' => $sent];
+        $p = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'processing', 'payment_method' => 'crypto', 'cards' => [$card], 'attempts' => [$attempt]]));
+
+        self::assertSame(PaymentStatus::Processing, $p->status);
+        self::assertNull($p->nextAction);
+        self::assertSame(PayMethod::Crypto, $p->paymentMethod);
+        self::assertSame(CardSource::Crypto, $p->cards[0]->source);
+        self::assertSame('usdttrc20', $p->cards[0]->coin);
+        $a = $p->attempts[0];
+        self::assertSame(Connector::NowPayments, $a->connector);
+        self::assertSame('usdttrc20', $a->crypto?->coin);
+        self::assertSame('trx', $a->crypto->network);
+        self::assertSame('TXYZabc123', $a->crypto->address);
+        self::assertNull($a->crypto->memo);
+        self::assertSame('25.104', $a->crypto->amount);
+        self::assertSame('25.104', $a->crypto->receivedAmount);
+        self::assertNull($a->crypto->transactionHash);
+        self::assertFalse($a->crypto->underpaid);
+
+        $short = ['received_amount' => '20', 'transaction_hash' => '0xa1b2c3', 'underpaid' => true] + $sent;
+        $failed = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'failed', 'failure_code' => 'underpaid',
+            'cards' => [['outcome' => 'declined'] + $card], 'attempts' => [['status' => 'declined', 'code' => 'partially_paid', 'crypto' => $short] + $attempt]]));
+        self::assertSame(FailureCode::Underpaid, $failed->failureCode);
+        self::assertTrue($failed->attempts[0]->crypto?->underpaid);
+        self::assertSame('20', $failed->attempts[0]->crypto->receivedAmount);
+        self::assertSame('0xa1b2c3', $failed->attempts[0]->crypto->transactionHash);
+
+        $other = Payment::fromArray(Fixture::json('payment_full'));
+        self::assertNull($other->cards[0]->coin, 'a card has no coin');
+        self::assertNull($other->attempts[0]->crypto, 'nor a card attempt a transfer');
     }
 
     public function testNextActionUrlOfTheWrongType(): void

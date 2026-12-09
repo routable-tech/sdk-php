@@ -93,6 +93,10 @@ final class Payment
      *                                                      (`payment_method` on create): `Card` only, or a way to pay
      *                                                      besides a card, which its page starts at once; null for none.
      * @param BillingAddress|null       $billingAddress     The billing address sent on create; null for none.
+     * @param int|null                  $amountReceived     What the payment has received, in minor units: the amount
+     *                                                      captured, or a crypto transfer's value as the gateway gives
+     *                                                      it (more than `amount` overpaid, less underpaid). Null when
+     *                                                      coins arrived the gateway gave no value for.
      */
     public function __construct(
         public readonly string $id,
@@ -141,6 +145,7 @@ final class Payment
         public readonly ?Dispute $dispute = null,
         public readonly ?PayMethod $paymentMethod = null,
         public readonly ?BillingAddress $billingAddress = null,
+        public readonly ?int $amountReceived = null,
     ) {}
 
     /**
@@ -198,6 +203,7 @@ final class Payment
             dispute: Data::nullableObject($data, 'dispute', Dispute::fromArray(...)),
             paymentMethod: Data::nullableEnum($data, 'payment_method', PayMethod::class),
             billingAddress: Data::nullableObject($data, 'billing_address', BillingAddress::fromArray(...)),
+            amountReceived: Data::nullableInt($data, 'amount_received'),
         );
     }
 

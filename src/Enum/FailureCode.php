@@ -30,6 +30,11 @@ enum FailureCode: string implements ApiEnum
     case NoEligibleMid = 'no_eligible_mid';
     /** Approved, but every try to capture it was refused: the hold was cancelled and nothing charged (`lastOperationError`). */
     case CaptureFailed = 'capture_failed';
+    /**
+     * A crypto transfer brought less than due: a partial order. The customer was told to contact you, and the attempt's
+     * `crypto` says what arrived. Refund or complete it in your crypto gateway's account.
+     */
+    case Underpaid = 'underpaid';
     /** A value this SDK version doesn't know. */
     case Unknown = 'unknown';
 }

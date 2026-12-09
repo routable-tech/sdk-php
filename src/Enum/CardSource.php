@@ -30,6 +30,8 @@ enum CardSource: string implements ApiEnum
     case Trustly = 'trustly';
     case Multibanco = 'multibanco';
     case KakaoPay = 'kakao_pay';
+    /** A crypto transfer: the coin is the card's `coin`, the transfer the attempt's `crypto`. */
+    case Crypto = 'crypto';
     /** A value this SDK version doesn't know. */
     case Unknown = 'unknown';
 }
