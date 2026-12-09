@@ -498,7 +498,9 @@ final class PaymentServiceTest extends ApiTestCase
     public function testCreatePaymentMethodTypeNamesEveryMethod(): void
     {
         $source = (string) file_get_contents(__DIR__ . '/../../src/Service/PaymentService.php');
-        self::assertSame(1, preg_match('/payment_method\?: PayMethod\|([^,\n]+),/', $source, $match));
+        if (1 !== preg_match('/payment_method\?: PayMethod\|([^,\n]+),/', $source, $match)) {
+            self::fail('create() has no payment_method type');
+        }
         $named = array_map(static fn(string $v): string => trim($v, "'"), explode('|', $match[1]));
 
         $want = array_values(array_filter(
