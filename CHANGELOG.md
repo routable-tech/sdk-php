@@ -5,6 +5,13 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
+### Added
+
+- `PayMethod` and `CardSource`: `Afterpay` (Clearpay in the UK), `Affirm`, `AmazonPay` and `CashApp` (Cash App Pay).
+  Earlier versions read them as `Unknown`.
+
 ## [0.2.0] - 2026-12-08
 
 ### Removed

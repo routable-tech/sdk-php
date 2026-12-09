@@ -20,6 +20,10 @@ enum CardSource: string implements ApiEnum
     /** Ways to pay besides a card, picked on the hosted checkout page or sent as `payment_method` on create. */
     case PayPal = 'paypal';
     case Klarna = 'klarna';
+    case Afterpay = 'afterpay';
+    case Affirm = 'affirm';
+    case AmazonPay = 'amazon_pay';
+    case CashApp = 'cashapp';
     case Ideal = 'ideal';
     case Bancontact = 'bancontact';
     case P24 = 'p24';

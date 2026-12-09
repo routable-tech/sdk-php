@@ -17,6 +17,12 @@ enum PayMethod: string implements ApiEnum
     /** PayPal's own page, where the customer logs in to PayPal or pays by card as PayPal's guest. */
     case PayPal = 'paypal';
     case Klarna = 'klarna';
+    /** Afterpay, called Clearpay in the UK. */
+    case Afterpay = 'afterpay';
+    case Affirm = 'affirm';
+    case AmazonPay = 'amazon_pay';
+    /** Cash App Pay: on Stripe the customer scans a code on the payment page, or opens the app on a phone. */
+    case CashApp = 'cashapp';
     case Ideal = 'ideal';
     case Bancontact = 'bancontact';
     case P24 = 'p24';

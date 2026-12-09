@@ -87,8 +87,9 @@ To save the card for later charges, send `'save_card' => true` with a `customer`
 `CardUsage::Recurring`). The approved card's token is then on `$payment->card->token`.
 
 To send the customer straight to a way to pay besides a card, add `'payment_method' => PayMethod::PayPal` (or
-`Klarna`, `Ideal`, `Bancontact`, `P24`, `Trustly`): the payment page starts it at once, and offers every way to pay if
-it fails. The routing profile needs an active MID that runs it in `currency` (`payment_method_unavailable`
+`Klarna`, `Afterpay`, `Affirm`, `AmazonPay`, `CashApp`, `Ideal`, `Bancontact`, `P24`, `Trustly`): the payment page
+starts it at once, and offers every way to pay if it fails. The routing profile needs an active MID that runs it in
+`currency` and for `amount`, as each method takes its own currencies and amounts (`payment_method_unavailable`
 otherwise). It can't be used with `save_card`. `PayMethod::Card` shows the card form only, on every try.
 
 Send the customer's address, when you have it, as `billing_address` (`country` required, the rest as you have them):
@@ -97,7 +98,8 @@ Send the customer's address, when you have it, as `billing_address` (`country` r
 'billing_address' => ['line1' => 'Keizersgracht 1', 'city' => 'Amsterdam', 'postal_code' => '1015 CJ', 'country' => 'NL'],
 ```
 
-Leave out the fields you don't have: one sent empty is refused. Klarna and Trustly then start on its country.
+Leave out the fields you don't have: one sent empty is refused. Klarna and Trustly then start on its country, and
+Afterpay and Affirm get the whole address.
 
 ## Card fields (otok_)
 
