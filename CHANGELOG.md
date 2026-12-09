@@ -5,6 +5,19 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
+### Added
+
+- `PayMethod` and `CardSource`: `Multibanco` and `KakaoPay`. Earlier versions read them as `Unknown`.
+- `NextAction::$voucher` (`Voucher`): while a payment's `nextAction->type` is `voucher` (Multibanco on Stripe), what
+  the customer pays, to whom and by when, and the link to its printable copy.
+
+### Fixed
+
+- `payments->create()`'s `payment_method` type names every method a payment can be made with (it listed only the first
+  seven), so static analysis accepts `afterpay`, `affirm`, `amazon_pay`, `cashapp`, `kakao_pay` and `multibanco`.
+
 ## [0.2.1] - 2026-12-09
 
 ### Added

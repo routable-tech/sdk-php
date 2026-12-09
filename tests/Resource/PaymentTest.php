@@ -584,6 +584,30 @@ final class PaymentTest extends TestCase
         self::assertSame($want, $p->nextAction?->url);
     }
 
+    public function testNextActionVoucher(): void
+    {
+        $voucher = ['payment_method' => 'multibanco', 'entity' => '11249', 'reference' => '123 456 789', 'amount' => 4999, 'currency' => 'EUR',
+            'expires_at' => '2026-11-12T10:00:00Z', 'url' => 'https://go.routable.tech/go/Vq3mY2xN8bR5tK1wE7uH0aPz4LcD6sJf'];
+        $p = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'requires_action',
+            'next_action' => ['type' => 'voucher', 'expires_at' => '2026-11-16T10:00:00Z', 'voucher' => $voucher]]));
+
+        $v = $p->nextAction?->voucher;
+        self::assertSame('voucher', $p->nextAction?->type);
+        self::assertSame(PayMethod::Multibanco, $v?->paymentMethod);
+        self::assertSame('11249', $v->entity);
+        self::assertSame('123 456 789', $v->reference);
+        self::assertSame(4999, $v->amount);
+        self::assertSame('EUR', $v->currency);
+        self::assertSame('2026-11-12T10:00:00+00:00', $v->expiresAt->format(\DATE_ATOM));
+        self::assertSame($voucher['url'], $v->url, 'our go link, nothing secret');
+
+        $bare = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'requires_action',
+            'next_action' => ['type' => 'voucher', 'expires_at' => '2026-11-16T10:00:00Z', 'voucher' => ['entity' => null, 'url' => null] + $voucher]]));
+        self::assertNull($bare->nextAction?->voucher?->entity);
+        self::assertNull($bare->nextAction?->voucher?->url);
+        self::assertNull(Payment::fromArray(Fixture::with('payment_minimal', ['next_action' => ['type' => 'three_d_secure', 'expires_at' => '2026-11-05T10:10:00Z']]))->nextAction?->voucher);
+    }
+
     public function testNextActionUrlOfTheWrongType(): void
     {
         $this->expectException(UnexpectedValueException::class);

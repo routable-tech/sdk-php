@@ -28,6 +28,8 @@ enum CardSource: string implements ApiEnum
     case Bancontact = 'bancontact';
     case P24 = 'p24';
     case Trustly = 'trustly';
+    case Multibanco = 'multibanco';
+    case KakaoPay = 'kakao_pay';
     /** A value this SDK version doesn't know. */
     case Unknown = 'unknown';
 }

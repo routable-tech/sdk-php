@@ -8,8 +8,8 @@ use Routable\Exception\UnexpectedValueException;
 use Routable\Internal\Data;
 
 /**
- * What a payment waits for while it's `requires_action`: its customer on the acquirer's 3-D Secure page, or on a
- * payment method's page.
+ * What a payment waits for while it's `requires_action`: its customer on the acquirer's 3-D Secure page, on a
+ * payment method's page, or paying a voucher later (`voucher`: Multibanco).
  *
  * On a hosted payment the payment page sends them there and back by itself: there's nothing for you to do, and
  * there's no `url`. On a card-fields payment (`card_token: "otok_…"`) you send them to `url` yourself; they come back
@@ -20,18 +20,20 @@ use Routable\Internal\Data;
 final class NextAction
 {
     /**
-     * @param string               $type      `three_d_secure` or `payment_method`.
+     * @param string               $type      `three_d_secure`, `payment_method` or `voucher`.
      * @param \DateTimeImmutable   $expiresAt When the page stops waiting; a customer who hasn't come back from 3-D
      *                                        Secure by then fails authentication.
      * @param array<string, mixed> $raw       The object as the API sent it.
      * @param string|null          $url       Card-fields payments only, in the API's own answers (create, retrieve,
      *                                        list; never in events or webhooks): where to send the customer.
+     * @param Voucher|null         $voucher   For `voucher` only: what the customer pays, to whom and by when.
      */
     public function __construct(
         public readonly string $type,
         public readonly \DateTimeImmutable $expiresAt,
         public readonly array $raw,
         public readonly ?string $url = null,
+        public readonly ?Voucher $voucher = null,
     ) {}
 
     /**
@@ -48,6 +50,7 @@ final class NextAction
             expiresAt: Data::dateTime($data, 'expires_at'),
             raw: $data,
             url: Data::nullableString($data, 'url'),
+            voucher: Data::nullableObject($data, 'voucher', Voucher::fromArray(...)),
         );
     }
 
@@ -63,6 +66,7 @@ final class NextAction
             'expiresAt' => $this->expiresAt,
             'raw' => self::redact($this->raw),
             'url' => $this->url === null ? null : '[redacted]',
+            'voucher' => $this->voucher,
         ];
     }
 

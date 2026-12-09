@@ -82,7 +82,7 @@ final class PaymentService extends AbstractService
      *     capture_mode?: CaptureMode|'automatic'|'manual',
      *     routing_profile?: string,
      *     checkout_brand?: string,
-     *     payment_method?: PayMethod|'card'|'paypal'|'klarna'|'ideal'|'bancontact'|'p24'|'trustly',
+     *     payment_method?: PayMethod|'card'|'paypal'|'klarna'|'afterpay'|'affirm'|'amazon_pay'|'cashapp'|'kakao_pay'|'ideal'|'bancontact'|'p24'|'trustly'|'multibanco',
      *     billing_address?: array{
      *         line1?: string,
      *         line2?: string,

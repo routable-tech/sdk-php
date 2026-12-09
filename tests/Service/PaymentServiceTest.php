@@ -493,4 +493,20 @@ final class PaymentServiceTest extends ApiTestCase
             self::assertSame([], $this->http->requests);
         }
     }
+
+    /** create()'s payment_method type names every method the enum has, so static analysis accepts each one. */
+    public function testCreatePaymentMethodTypeNamesEveryMethod(): void
+    {
+        $source = (string) file_get_contents(__DIR__ . '/../../src/Service/PaymentService.php');
+        self::assertSame(1, preg_match('/payment_method\?: PayMethod\|([^,\n]+),/', $source, $match));
+        $named = array_map(static fn(string $v): string => trim($v, "'"), explode('|', $match[1]));
+
+        $want = array_values(array_filter(
+            array_map(static fn(PayMethod $m): string => $m->value, PayMethod::cases()),
+            static fn(string $v): bool => $v !== PayMethod::Unknown->value,
+        ));
+        sort($named);
+        sort($want);
+        self::assertSame($want, $named);
+    }
 }

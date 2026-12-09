@@ -27,6 +27,9 @@ enum PayMethod: string implements ApiEnum
     case Bancontact = 'bancontact';
     case P24 = 'p24';
     case Trustly = 'trustly';
+    /** Multibanco (Portugal): on Stripe the customer gets a voucher to pay at a cash machine or in their bank's app (`nextAction->voucher`). */
+    case Multibanco = 'multibanco';
+    case KakaoPay = 'kakao_pay';
     /** A value this SDK version doesn't know. */
     case Unknown = 'unknown';
 }
