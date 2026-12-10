@@ -760,6 +760,30 @@ final class PaymentTest extends TestCase
         self::assertNull($other->attempts[0]->crypto, 'nor a card attempt a transfer');
     }
 
+    /**
+     * Stripe's Link: the card saved with it, or a bank account (brand `link`, last4 `0000`).
+     */
+    #[DataProvider('linkCards')]
+    public function testLinkPayment(string $brand, string $last4, CardBrand $want): void
+    {
+        $card = ['seq' => 1, 'source' => 'link', 'outcome' => 'approved', 'token' => null, 'brand' => $brand, 'bin' => '', 'last4' => $last4,
+            'exp_month' => 0, 'exp_year' => 0, 'route_plan' => ['mid_st01'], 'submitted_at' => '2026-12-10T10:00:00Z'];
+        $p = Payment::fromArray(Fixture::with('payment_minimal', ['cards' => [$card]]));
+
+        self::assertSame(CardSource::Link, $p->cards[0]->source);
+        self::assertSame($want, $p->cards[0]->brand);
+        self::assertSame($last4, $p->cards[0]->last4);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, CardBrand}>
+     */
+    public static function linkCards(): iterable
+    {
+        yield 'a card in Link' => ['visa', '4242', CardBrand::Visa];
+        yield 'a bank account in Link' => ['link', '0000', CardBrand::Link];
+    }
+
     public function testNextActionUrlOfTheWrongType(): void
     {
         $this->expectException(UnexpectedValueException::class);
