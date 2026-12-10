@@ -97,6 +97,8 @@ final class Payment
      *                                                      captured, or a crypto transfer's value as the gateway gives
      *                                                      it (more than `amount` overpaid, less underpaid). Null when
      *                                                      coins arrived the gateway gave no value for.
+     * @param int|null                  $amountRemaining    What a `PartiallyPaid` payment still lacks, in minor units;
+     *                                                      null for any other status.
      */
     public function __construct(
         public readonly string $id,
@@ -146,6 +148,7 @@ final class Payment
         public readonly ?PayMethod $paymentMethod = null,
         public readonly ?BillingAddress $billingAddress = null,
         public readonly ?int $amountReceived = null,
+        public readonly ?int $amountRemaining = null,
     ) {}
 
     /**
@@ -204,6 +207,7 @@ final class Payment
             paymentMethod: Data::nullableEnum($data, 'payment_method', PayMethod::class),
             billingAddress: Data::nullableObject($data, 'billing_address', BillingAddress::fromArray(...)),
             amountReceived: Data::nullableInt($data, 'amount_received'),
+            amountRemaining: Data::nullableInt($data, 'amount_remaining'),
         );
     }
 

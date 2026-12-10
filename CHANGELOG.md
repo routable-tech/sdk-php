@@ -5,6 +5,23 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
+### Added
+
+- `CardSource::Link`: a Lite payment paid with Stripe's Link. `CardBrand::Link`: one paid from a bank account in Link,
+  whose `last4` is `0000`. Earlier versions read both as `Unknown`.
+- `PaymentStatus::PartiallyPaid` and the `payment.partially_paid` event (`EventType::PaymentPartiallyPaid`): crypto worth
+  less than the price arrived. The customer can pay the rest on the payment page for 3 days from the first coins.
+- `Payment::$amountRemaining`: what a partially paid payment still lacks, in minor units; null for any other status.
+- `AttemptCrypto::$amountReceived` and `$arrivedAt`: what the coins are worth in the payment's currency, and when they
+  arrived.
+
+### Removed
+
+- `FailureCode::Underpaid`. Crypto worth less than the price no longer fails the payment: it's `partially_paid`.
+  Breaking: code that names `FailureCode::Underpaid` must check `PaymentStatus::PartiallyPaid` instead.
+
 ## [0.2.3] - 2026-12-09
 
 ### Added

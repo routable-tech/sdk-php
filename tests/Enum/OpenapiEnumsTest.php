@@ -46,17 +46,17 @@ use Routable\Tests\Openapi;
 final class OpenapiEnumsTest extends TestCase
 {
     /**
-     * @return iterable<string, array{class-string<ApiEnum>, string, string|null}>
+     * @return iterable<string, array{0: class-string<ApiEnum>, 1: string, 2: string|null, 3?: list<string>}>
      */
     public static function enums(): iterable
     {
-        // [enum, openapi schema, property within it (null: the schema is the enum)]
+        // [enum, openapi schema, property within it (null: the schema is the enum), values it has besides]
         yield 'AttemptStatus' => [AttemptStatus::class, 'AttemptStatus', null];
         yield 'AuthenticationFlow' => [AuthenticationFlow::class, 'Authentication', 'flow'];
         yield 'AuthenticationResult' => [AuthenticationResult::class, 'Authentication', 'result'];
         yield 'CancellationReason' => [CancellationReason::class, 'Payment', 'cancellation_reason'];
         yield 'CaptureMode' => [CaptureMode::class, 'Payment', 'capture_mode'];
-        yield 'CardBrand' => [CardBrand::class, 'CardBrand', null];
+        yield 'CardBrand' => [CardBrand::class, 'CardBrand', null, ['link']]; // a payment's card only: testLinkIsAPaymentCardsBrand
         yield 'CardFunding' => [CardFunding::class, 'CardSummary', 'funding'];
         yield 'CardOutcome' => [CardOutcome::class, 'PaymentCard', 'outcome'];
         yield 'CardRetention' => [CardRetention::class, 'Card', 'retention'];
@@ -89,11 +89,12 @@ final class OpenapiEnumsTest extends TestCase
 
     /**
      * @param class-string<ApiEnum> $enum
+     * @param list<string>          $besides
      */
     #[DataProvider('enums')]
-    public function testCasesMatchTheOpenapi(string $enum, string $schema, ?string $property): void
+    public function testCasesMatchTheOpenapi(string $enum, string $schema, ?string $property, array $besides = []): void
     {
-        $values = self::openapiEnum($schema, $property);
+        $values = [...self::openapiEnum($schema, $property), ...$besides];
         $values = array_values(array_filter($values, static fn(string $v): bool => $v !== 'null'));
         $values[] = 'unknown';
         $values = array_values(array_unique($values));
@@ -112,6 +113,18 @@ final class OpenapiEnumsTest extends TestCase
     public function testUnknownValuesReadAsUnknown(string $enum): void
     {
         self::assertSame('Unknown', $enum::fromApi('a_value_from_the_future')->name);
+    }
+
+    /**
+     * The `link` brand is the openapi's for a payment's card, beside the brands every card can have.
+     */
+    public function testLinkIsAPaymentCardsBrand(): void
+    {
+        $spec = Openapi::spec();
+        $brand = self::property($spec, self::schema($spec, 'CardSummary') ?? [], 'brand');
+        self::assertIsArray($brand['oneOf'] ?? null);
+        self::assertContains(['type' => 'string', 'enum' => ['link']], $brand['oneOf']);
+        self::assertNotContains('link', self::openapiEnum('CardBrand', null));
     }
 
     /**

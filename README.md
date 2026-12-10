@@ -95,8 +95,9 @@ on every try.
 
 With `PayMethod::Crypto` the page opens on the coin picker; the customer sends the transfer from the page
 (`$payment->nextAction->crypto` while it waits). Once coins are seen the payment is `processing` while they're
-confirmed, and the attempt's `crypto` says what arrived (`receivedAmount`, `transactionHash`). Less than due fails the
-payment with `FailureCode::Underpaid`: a partial order, for the customer to settle with you.
+confirmed, and the attempt's `crypto` says what arrived (`receivedAmount`, `transactionHash`). Less than due
+leaves the payment `PaymentStatus::PartiallyPaid`: `$payment->amountRemaining` is what's missing, which the customer can
+pay on the payment page for 3 days.
 
 Send the customer's address, when you have it, as `billing_address` (`country` required, the rest as you have them):
 

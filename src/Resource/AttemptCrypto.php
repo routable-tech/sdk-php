@@ -21,8 +21,11 @@ final class AttemptCrypto
      * @param string               $amount          The amount asked for, in the coin.
      * @param string|null          $receivedAmount  What arrived, in the coin; null for nothing.
      * @param string|null          $transactionHash The transaction's hash, when the gateway gave it.
-     * @param bool                 $underpaid       Less than due arrived: the payment failed as `underpaid`.
+     * @param bool                 $underpaid       Less than due arrived (the payment is `partially_paid` unless more came).
      * @param array<string, mixed> $raw             The object as the API sent it.
+     * @param int|null             $amountReceived  What arrived is worth in the payment's currency, minor units, as the
+     *                                              gateway valued it; null until coins arrive, or when it gave none.
+     * @param \DateTimeImmutable|null $arrivedAt    When the coins arrived: after the address closed for coins that came late.
      */
     public function __construct(
         public readonly string $coin,
@@ -34,6 +37,8 @@ final class AttemptCrypto
         public readonly ?string $transactionHash,
         public readonly bool $underpaid,
         public readonly array $raw,
+        public readonly ?int $amountReceived = null,
+        public readonly ?\DateTimeImmutable $arrivedAt = null,
     ) {}
 
     /**
@@ -55,6 +60,8 @@ final class AttemptCrypto
             transactionHash: Data::nullableString($data, 'transaction_hash'),
             underpaid: Data::bool($data, 'underpaid'),
             raw: $data,
+            amountReceived: Data::nullableInt($data, 'amount_received'),
+            arrivedAt: Data::nullableDateTime($data, 'arrived_at'),
         );
     }
 }

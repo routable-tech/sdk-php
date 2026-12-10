@@ -17,6 +17,8 @@ enum CardSource: string implements ApiEnum
     case SavedCard = 'saved_card';
     case ApplePay = 'apple_pay';
     case GooglePay = 'google_pay';
+    /** Stripe's Link, on a Lite payment's page: the card or bank account the customer saved with Link. */
+    case Link = 'link';
     /** Ways to pay besides a card, picked on the hosted checkout page or sent as `payment_method` on create. */
     case PayPal = 'paypal';
     case Klarna = 'klarna';
