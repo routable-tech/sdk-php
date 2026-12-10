@@ -12,7 +12,7 @@ namespace Routable\Resource;
  * `$type` is a plain string so new event types never break your code; branch on it with `match` and a default.
  * Known types:
  * - payments: `payment.created`, `payment.processing`, `payment.requires_action`, `payment.authenticated`,
- *   `payment.card_declined`, `payment.succeeded`, `payment.failed`, `payment.requires_capture`,
+ *   `payment.card_declined`, `payment.succeeded`, `payment.failed`, `payment.partially_paid`, `payment.requires_capture`,
  *   `payment.captured`, `payment.capture_failed`, `payment.canceled`, `payment.cancel_failed`, `payment.expired`,
  *   `payment.late_payment`
  * - refunds: `refund.succeeded`, `refund.failed`

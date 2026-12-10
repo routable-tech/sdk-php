@@ -23,6 +23,8 @@ enum EventType: string implements ApiEnum
     case PaymentCardDeclined = 'payment.card_declined';
     case PaymentSucceeded = 'payment.succeeded';
     case PaymentFailed = 'payment.failed';
+    /** Crypto worth less than the price arrived; see `Payment::$amountRemaining`. */
+    case PaymentPartiallyPaid = 'payment.partially_paid';
     case PaymentRequiresCapture = 'payment.requires_capture';
     case PaymentCaptured = 'payment.captured';
     case PaymentCaptureFailed = 'payment.capture_failed';

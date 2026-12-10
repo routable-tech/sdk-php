@@ -19,6 +19,11 @@ enum PaymentStatus: string implements ApiEnum
     case RequiresAction = 'requires_action';
     /** A card was submitted and is being tried across MIDs. */
     case Processing = 'processing';
+    /**
+     * Crypto worth less than the price arrived: see `amountReceived` and `amountRemaining`. The customer can pay the
+     * rest in crypto on the payment page for 3 days from the first coins; after that, it stays here for you to settle.
+     */
+    case PartiallyPaid = 'partially_paid';
     /** Authorized with `capture_mode: manual`; capture or cancel it. */
     case RequiresCapture = 'requires_capture';
     case Succeeded = 'succeeded';

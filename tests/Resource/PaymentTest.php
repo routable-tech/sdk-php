@@ -250,6 +250,33 @@ final class PaymentTest extends TestCase
         Payment::fromArray(Fixture::with('payment_minimal', ['amount_received' => '4999']));
     }
 
+    /**
+     * amount_remaining: what a partially_paid payment still lacks; null for any other status and for an API from
+     * before the field.
+     *
+     * @return iterable<string, array{array<string, mixed>, list<string>, int|null}>
+     */
+    public static function amountsRemaining(): iterable
+    {
+        yield 'partly paid' => [['status' => 'partially_paid', 'amount_received' => 3000, 'amount_remaining' => 1999], [], 1999];
+        yield 'any other status' => [['amount_remaining' => null], [], null];
+        yield 'an API from before it' => [[], ['amount_remaining'], null];
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     * @param list<string>         $without
+     */
+    #[DataProvider('amountsRemaining')]
+    public function testAmountRemaining(array $fields, array $without, ?int $expected): void
+    {
+        $p = Payment::fromArray(Fixture::with('payment_minimal', $fields, $without));
+        self::assertSame($expected, $p->amountRemaining);
+        if ($expected !== null) {
+            self::assertSame(PaymentStatus::PartiallyPaid, $p->status);
+        }
+    }
+
     public function testLatePaymentAmountReceived(): void
     {
         self::assertSame(4999, self::lateAmount(['amount_received' => 4999]));
@@ -683,7 +710,10 @@ final class PaymentTest extends TestCase
         self::assertNull(Payment::fromArray(Fixture::with('payment_minimal', ['next_action' => ['type' => 'three_d_secure', 'expires_at' => '2026-11-05T10:10:00Z']]))->nextAction?->crypto);
     }
 
-    /** Coins seen: processing with no next action, the attempt saying what arrived; then paid, or failed as underpaid. */
+    /**
+     * Coins seen: processing with no next action, the attempt saying what arrived; then paid, or partly paid when they
+     * were worth less than the price (with what they're worth and when they arrived).
+     */
     public function testCryptoPayment(): void
     {
         $card = ['seq' => 1, 'source' => 'crypto', 'outcome' => 'processing', 'token' => null, 'brand' => 'unknown', 'bin' => '', 'last4' => '',
@@ -710,13 +740,20 @@ final class PaymentTest extends TestCase
         self::assertNull($a->crypto->transactionHash);
         self::assertFalse($a->crypto->underpaid);
 
-        $short = ['received_amount' => '20', 'transaction_hash' => '0xa1b2c3', 'underpaid' => true] + $sent;
-        $failed = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'failed', 'failure_code' => 'underpaid',
+        self::assertNull($a->crypto->amountReceived, 'no value before coins arrive');
+        self::assertNull($a->crypto->arrivedAt);
+
+        $short = ['received_amount' => '20', 'transaction_hash' => '0xa1b2c3', 'underpaid' => true, 'amount_received' => 1990,
+            'arrived_at' => '2026-11-16T13:05:00Z'] + $sent;
+        $partly = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'partially_paid', 'amount_received' => 1990, 'amount_remaining' => 509,
             'cards' => [['outcome' => 'declined'] + $card], 'attempts' => [['status' => 'declined', 'code' => 'partially_paid', 'crypto' => $short] + $attempt]]));
-        self::assertSame(FailureCode::Underpaid, $failed->failureCode);
-        self::assertTrue($failed->attempts[0]->crypto?->underpaid);
-        self::assertSame('20', $failed->attempts[0]->crypto->receivedAmount);
-        self::assertSame('0xa1b2c3', $failed->attempts[0]->crypto->transactionHash);
+        self::assertSame(PaymentStatus::PartiallyPaid, $partly->status);
+        self::assertNull($partly->failureCode);
+        self::assertTrue($partly->attempts[0]->crypto?->underpaid);
+        self::assertSame('20', $partly->attempts[0]->crypto->receivedAmount);
+        self::assertSame('0xa1b2c3', $partly->attempts[0]->crypto->transactionHash);
+        self::assertSame(1990, $partly->attempts[0]->crypto->amountReceived);
+        self::assertSame('2026-11-16T13:05:00+00:00', $partly->attempts[0]->crypto->arrivedAt?->format(DATE_ATOM));
 
         $other = Payment::fromArray(Fixture::json('payment_full'));
         self::assertNull($other->cards[0]->coin, 'a card has no coin');
