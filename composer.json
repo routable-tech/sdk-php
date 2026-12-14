@@ -4,7 +4,6 @@
     "type": "library",
     "license": "Apache-2.0",
     "keywords": ["routable", "payments", "payment orchestration", "card vault", "api", "sdk"],
-    "homepage": "https://docs.routable.tech",
     "require": {
         "php": ">=8.2",
         "ext-curl": "*",
