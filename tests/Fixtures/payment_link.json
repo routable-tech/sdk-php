@@ -1,7 +1,7 @@
 {
   "id": "plink_5Rt8mN2pQ7rS1tUv3wY6zB8c",
   "object": "payment_link",
-  "url": "https://pay.routable.sh/l/4fT9kP2mQ7rS1tUv3wY6zB",
+  "url": "https://pay.example.com/l/4fT9kP2mQ7rS1tUv3wY6zB",
   "status": "active",
   "amount": 4999,
   "currency": "EUR",

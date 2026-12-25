@@ -70,7 +70,7 @@ final class PaymentServiceTest extends ApiTestCase
 
         self::assertInstanceOf(Payment::class, $payment);
         self::assertSame('pay_Cr3atedHosted0001', $payment->id);
-        self::assertSame('https://pay.routable.sh/p/pay_Cr3atedHosted0001#pcs_SuperSecretClientSecret123', $payment->checkout?->url);
+        self::assertSame('https://pay.example.com/p/pay_Cr3atedHosted0001#pcs_SuperSecretClientSecret123', $payment->checkout?->url);
     }
 
     /**

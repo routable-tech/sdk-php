@@ -51,7 +51,7 @@ final class Requester
     private const IDEMPOTENCY_KEY = '/^[\x21-\x7E]{8,255}$/';
 
     /**
-     * @param string $baseUrl API root without a trailing slash, e.g. `https://api.routable.sh/v1`.
+     * @param string $baseUrl API root without a trailing slash, e.g. `https://api.example.com/v1`.
      */
     public function __construct(
         #[\SensitiveParameter]

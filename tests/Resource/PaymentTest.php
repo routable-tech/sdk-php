@@ -555,7 +555,7 @@ final class PaymentTest extends TestCase
         $p = Payment::fromArray(Fixture::json('payment_created'));
 
         self::assertSame(PaymentStatus::RequiresPaymentMethod, $p->status);
-        self::assertSame('https://pay.routable.sh/p/pay_Cr3atedHosted0001#pcs_SuperSecretClientSecret123', $p->checkout?->url);
+        self::assertSame('https://pay.example.com/p/pay_Cr3atedHosted0001#pcs_SuperSecretClientSecret123', $p->checkout?->url);
         self::assertSame('pcs_SuperSecretClientSecret123', $p->clientSecret);
         self::assertNull($p->customerDetails, 'null customer_details reads as null');
         self::assertNull($p->checkoutBrand);
@@ -668,7 +668,7 @@ final class PaymentTest extends TestCase
     public function testNextActionVoucher(): void
     {
         $voucher = ['payment_method' => 'multibanco', 'entity' => '11249', 'reference' => '123 456 789', 'amount' => 4999, 'currency' => 'EUR',
-            'expires_at' => '2026-11-12T10:00:00Z', 'url' => 'https://go.routable.tech/go/Vq3mY2xN8bR5tK1wE7uH0aPz4LcD6sJf'];
+            'expires_at' => '2026-11-12T10:00:00Z', 'url' => 'https://go.example.com/go/Vq3mY2xN8bR5tK1wE7uH0aPz4LcD6sJf'];
         $p = Payment::fromArray(Fixture::with('payment_minimal', ['status' => 'requires_action',
             'next_action' => ['type' => 'voucher', 'expires_at' => '2026-11-16T10:00:00Z', 'voucher' => $voucher]]));
 

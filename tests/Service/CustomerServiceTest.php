@@ -12,7 +12,6 @@ use Routable\Http\Response;
 use Routable\Internal\Requester;
 use Routable\Resource\Customer;
 use Routable\Resource\SavedCard;
-use Routable\RoutableClient;
 use Routable\Service\CustomerService;
 use Routable\Tests\Support\ApiTestCase;
 use Routable\Tests\Support\Fixture;
@@ -24,7 +23,7 @@ final class CustomerServiceTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->customers = new CustomerService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->customers = new CustomerService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     public function testCreate(): void

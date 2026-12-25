@@ -37,7 +37,7 @@ COMPOSER_ROOT_VERSION= composer install --working-dir="$work/app" --no-dev --no-
 files="$(cd "$work/pkg" && find . -type f | wc -l | tr -d ' ')"
 php -d error_reporting=-1 -d display_errors=1 -r '
 require $argv[1] . "/vendor/autoload.php";
-$client = new Routable\RoutableClient("sk_test_package_check");
+$client = new Routable\RoutableClient("sk_test_package_check", ["base_url" => "https://api.example.com/v1"]);
 if (!$client instanceof Routable\RoutableClient || Routable\RoutableClient::VERSION === "") {
     fwrite(STDERR, "::error::the installed package made no client\n");
     exit(1);

@@ -1,7 +1,7 @@
 {
   "id": "plink_Min1mal0000000000000000",
   "object": "payment_link",
-  "url": "https://pay.routable.tech/l/Min1mal0000000000000000",
+  "url": "https://pay.example.com/l/Min1mal0000000000000000",
   "status": "deactivated",
   "amount": 1500,
   "currency": "USD",

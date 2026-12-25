@@ -5,6 +5,19 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+### Changed
+
+- `base_url` is required: `new RoutableClient($apiKey, ['base_url' => 'https://api.example.com/v1'])`. The SDK has no
+  API address of its own any more, so it works the same for every brand's API. Without one, the constructor throws an
+  `InvalidArgumentException` that says so.
+  Breaking: code that left it out must pass it. Code that already passes it needs no change.
+
+### Removed
+
+- `RoutableClient::SANDBOX_BASE_URL` and `RoutableClient::PRODUCTION_BASE_URL`.
+
 ## [0.3.1] - 2026-12-16
 
 ### Added

@@ -22,7 +22,7 @@ final class WebhookDeliveryServiceTest extends ApiTestCase
     {
         parent::setUp();
         // Built as RoutableClient builds it, on the fake HTTP client and sleeper.
-        $this->deliveries = new WebhookDeliveryService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->deliveries = new WebhookDeliveryService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     public function testRetrieveWithAttempts(): void

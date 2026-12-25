@@ -10,7 +10,6 @@ use Routable\Exception\NotFoundException;
 use Routable\Internal\Requester;
 use Routable\Resource\Dispute;
 use Routable\Resource\Payment;
-use Routable\RoutableClient;
 use Routable\Service\DisputeService;
 use Routable\Tests\Support\ApiTestCase;
 use Routable\Tests\Support\Fixture;
@@ -22,7 +21,7 @@ final class DisputeServiceTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->disputes = new DisputeService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->disputes = new DisputeService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     public function testReadsEveryField(): void

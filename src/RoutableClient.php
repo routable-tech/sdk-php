@@ -28,16 +28,15 @@ use Routable\Service\WebhookEndpointService;
  * The Routable API client: one per secret key.
  *
  * ```php
- * $routable = new \Routable\RoutableClient(getenv('ROUTABLE_API_KEY'));
+ * $routable = new \Routable\RoutableClient(getenv('ROUTABLE_API_KEY'), ['base_url' => 'https://api.example.com/v1']);
  * $payment = $routable->payments->retrieve('pay_…');
  * ```
  *
- * The environment follows the key: `sk_test_…` talks to the sandbox (`https://api.routable.sh/v1`), `sk_live_…` to
- * production (`https://api.routable.tech/v1`). The key is a secret: keep it server-side; it never appears in this
- * object's debug output or in the SDK's exceptions.
+ * The key is a secret: keep it server-side; it never appears in this object's debug output or in the SDK's exceptions.
  *
- * Options (all optional):
- * - `base_url` (string): another API root, e.g. a local gateway; required for keys of another prefix.
+ * Options (all but `base_url` optional):
+ * - `base_url` (string, required): your API's address, with its `/v1`. The sandbox (`sk_test_…` keys) and production
+ *   (`sk_live_…`) each have their own.
  * - `http_client` ({@see HttpClient}): how requests are sent; default {@see CurlHttpClient}.
  * - `max_retries` (int, default 2): retries of transport errors, 5xx, 429 and busy conflicts; 0 turns them off.
  * - `timeout` (float seconds, default 60): whole-request timeout of the default client. Card-token payments with
@@ -50,11 +49,7 @@ use Routable\Service\WebhookEndpointService;
  */
 final class RoutableClient
 {
-    public const VERSION = '0.3.1';
-
-    public const SANDBOX_BASE_URL = 'https://api.routable.sh/v1';
-
-    public const PRODUCTION_BASE_URL = 'https://api.routable.tech/v1';
+    public const VERSION = '0.4.0';
 
     private const OPTIONS = ['base_url', 'http_client', 'max_retries', 'timeout', 'connect_timeout', 'logger', 'sleeper'];
 
@@ -99,7 +94,7 @@ final class RoutableClient
     /**
      * @param string $apiKey A secret key, `sk_test_…` (sandbox) or `sk_live_…` (production).
      * @param array{
-     *     base_url?: string,
+     *     base_url: string,
      *     http_client?: HttpClient,
      *     max_retries?: int,
      *     timeout?: float|int,
@@ -108,9 +103,9 @@ final class RoutableClient
      *     sleeper?: Sleeper,
      * } $options See the class description. (`sleeper` is internal, for the SDK's own tests.)
      *
-     * @throws InvalidArgumentException An empty key, an unknown key prefix without `base_url`, or a bad option.
+     * @throws InvalidArgumentException An empty key, no `base_url`, or a bad option.
      */
-    public function __construct(#[\SensitiveParameter] string $apiKey, array $options = [])
+    public function __construct(#[\SensitiveParameter] string $apiKey, array $options)
     {
         $unknown = array_diff(array_keys($options), self::OPTIONS);
         if ($unknown !== []) {
@@ -120,7 +115,7 @@ final class RoutableClient
             throw new InvalidArgumentException('The secret key is empty. Pass sk_test_… or sk_live_….');
         }
 
-        $this->baseUrl = self::resolveBaseUrl($apiKey, $options['base_url'] ?? null);
+        $this->baseUrl = self::resolveBaseUrl($options['base_url'] ?? null);
 
         $requester = new Requester(
             $apiKey,
@@ -146,7 +141,7 @@ final class RoutableClient
     }
 
     /**
-     * The API root requests go to, e.g. `https://api.routable.sh/v1`.
+     * The API root requests go to, e.g. `https://api.example.com/v1`.
      */
     public function baseUrl(): string
     {
@@ -166,23 +161,16 @@ final class RoutableClient
     /**
      * @throws InvalidArgumentException
      */
-    private static function resolveBaseUrl(#[\SensitiveParameter] string $apiKey, mixed $baseUrl): string
+    private static function resolveBaseUrl(mixed $baseUrl): string
     {
-        if ($baseUrl !== null) {
-            if (!\is_string($baseUrl) || !preg_match('#^https?://[^\s/]+#i', $baseUrl)) {
-                throw new InvalidArgumentException('`base_url` must be an absolute http(s) URL, e.g. https://api.routable.sh/v1.');
-            }
-
-            return rtrim($baseUrl, '/');
+        if ($baseUrl === null) {
+            throw new InvalidArgumentException('`base_url` is required: your API\'s address, e.g. https://api.example.com/v1. The sandbox and production each have their own.');
         }
-        if (str_starts_with($apiKey, 'sk_test_')) {
-            return self::SANDBOX_BASE_URL;
-        }
-        if (str_starts_with($apiKey, 'sk_live_')) {
-            return self::PRODUCTION_BASE_URL;
+        if (!\is_string($baseUrl) || !preg_match('#^https?://[^\s/]+#i', $baseUrl)) {
+            throw new InvalidArgumentException('`base_url` must be an absolute http(s) URL, e.g. https://api.example.com/v1.');
         }
 
-        throw new InvalidArgumentException('A secret key starts with sk_test_ (sandbox) or sk_live_ (production); pass `base_url` to use another.');
+        return rtrim($baseUrl, '/');
     }
 
     /**

@@ -30,7 +30,7 @@ final class Psr18HttpClientTest extends TestCase
 
         $response = (new Psr18HttpClient($psr, $factory, $factory))->send(new Request(
             'POST',
-            'https://api.routable.sh/v1/payments?x=1',
+            'https://api.example.com/v1/payments?x=1',
             ['Authorization' => 'Bearer sk_test_x', 'Idempotency-Key' => 'key-12345'],
             '{"amount":1}',
         ));
@@ -38,7 +38,7 @@ final class Psr18HttpClientTest extends TestCase
         $sent = $psr->request;
         self::assertNotNull($sent);
         self::assertSame('POST', $sent->getMethod());
-        self::assertSame('https://api.routable.sh/v1/payments?x=1', (string) $sent->getUri());
+        self::assertSame('https://api.example.com/v1/payments?x=1', (string) $sent->getUri());
         self::assertSame('Bearer sk_test_x', $sent->getHeaderLine('Authorization'));
         self::assertSame('key-12345', $sent->getHeaderLine('Idempotency-Key'));
         self::assertSame('{"amount":1}', (string) $sent->getBody());
@@ -54,7 +54,7 @@ final class Psr18HttpClientTest extends TestCase
         $psr = new RecordingPsr18Client(new PsrResponse(200));
         $factory = new Psr17Factory();
 
-        (new Psr18HttpClient($psr, $factory, $factory))->send(new Request('GET', 'https://api.routable.sh/v1/payments'));
+        (new Psr18HttpClient($psr, $factory, $factory))->send(new Request('GET', 'https://api.example.com/v1/payments'));
 
         self::assertSame('', (string) $psr->request?->getBody());
     }
@@ -66,7 +66,7 @@ final class Psr18HttpClientTest extends TestCase
         $factory = new Psr17Factory();
 
         try {
-            (new Psr18HttpClient($psr, $factory, $factory))->send(new Request('GET', 'https://api.routable.sh/v1/payments'));
+            (new Psr18HttpClient($psr, $factory, $factory))->send(new Request('GET', 'https://api.example.com/v1/payments'));
             self::fail('Expected a TransportException.');
         } catch (TransportException $e) {
             self::assertSame('Could not reach the Routable API: connection refused', $e->getMessage());
@@ -78,12 +78,12 @@ final class Psr18HttpClientTest extends TestCase
     {
         $psr = new RecordingPsr18Client(new PsrResponse(200, [], Fixture::raw('payment_minimal')));
         $factory = new Psr17Factory();
-        $routable = new RoutableClient('sk_test_abc12345', ['http_client' => new Psr18HttpClient($psr, $factory, $factory)]);
+        $routable = new RoutableClient('sk_test_abc12345', ['base_url' => 'https://api.example.com/v1', 'http_client' => new Psr18HttpClient($psr, $factory, $factory)]);
 
         $payment = $routable->payments->retrieve('pay_Min1mal000000000');
 
         self::assertSame('pay_Min1mal000000000', $payment->id);
-        self::assertSame('https://api.routable.sh/v1/payments/pay_Min1mal000000000', (string) $psr->request?->getUri());
+        self::assertSame('https://api.example.com/v1/payments/pay_Min1mal000000000', (string) $psr->request?->getUri());
     }
 }
 

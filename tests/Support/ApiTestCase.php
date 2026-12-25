@@ -16,6 +16,8 @@ abstract class ApiTestCase extends TestCase
 {
     public const API_KEY = 'sk_test_51FakeKeyForTheSdkTests00000000';
 
+    public const BASE_URL = 'https://api.example.com/v1';
+
     protected FakeHttpClient $http;
 
     protected FakeSleeper $sleeper;
@@ -30,14 +32,14 @@ abstract class ApiTestCase extends TestCase
     }
 
     /**
-     * A client on this test's fake HTTP client and sleeper.
+     * A client on this test's fake HTTP client and sleeper, at {@see self::BASE_URL} unless told otherwise.
      *
      * @param array<string, mixed> $options Extra options (`max_retries`, `timeout`, …).
      */
     protected function client(array $options = [], string $apiKey = self::API_KEY): RoutableClient
     {
         /** @phpstan-ignore argument.type (options are checked at runtime; tests pass bad ones on purpose) */
-        return new RoutableClient($apiKey, ['http_client' => $this->http, 'sleeper' => $this->sleeper] + $options);
+        return new RoutableClient($apiKey, ['http_client' => $this->http, 'sleeper' => $this->sleeper] + $options + ['base_url' => self::BASE_URL]);
     }
 
     /**
@@ -45,6 +47,6 @@ abstract class ApiTestCase extends TestCase
      */
     protected static function pathOf(string $url): string
     {
-        return substr($url, \strlen(RoutableClient::SANDBOX_BASE_URL));
+        return substr($url, \strlen(self::BASE_URL));
     }
 }

@@ -23,7 +23,7 @@ final class RoutingProfileServiceTest extends ApiTestCase
     {
         parent::setUp();
         // Built as RoutableClient builds it, on the fake HTTP client and sleeper.
-        $this->profiles = new RoutingProfileService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->profiles = new RoutingProfileService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     public function testList(): void

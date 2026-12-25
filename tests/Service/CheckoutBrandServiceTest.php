@@ -29,7 +29,7 @@ final class CheckoutBrandServiceTest extends ApiTestCase
     {
         parent::setUp();
         // Built as RoutableClient builds it, on the fake HTTP client and sleeper.
-        $this->brands = new CheckoutBrandService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->brands = new CheckoutBrandService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     public function testList(): void

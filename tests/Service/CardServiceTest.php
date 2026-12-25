@@ -9,7 +9,6 @@ use Routable\Enum\CardRetention;
 use Routable\Exception\InvalidArgumentException;
 use Routable\Http\Response;
 use Routable\Internal\Requester;
-use Routable\RoutableClient;
 use Routable\Service\CardService;
 use Routable\Tests\Support\ApiTestCase;
 use Routable\Tests\Support\Fixture;
@@ -21,7 +20,7 @@ final class CardServiceTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->cards = new CardService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->cards = new CardService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     public function testRetrieve(): void

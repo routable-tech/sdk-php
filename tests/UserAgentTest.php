@@ -125,7 +125,7 @@ final class UserAgentTest extends ApiTestCase
         $http = new FakeHttpClient();
         $http->queueJson(200, Fixture::json('payment_minimal'));
         /** @phpstan-ignore argument.type (options from a provider) */
-        $client = new RoutableClient(self::API_KEY, $options + ['http_client' => $http, 'sleeper' => new FakeSleeper()]);
+        $client = new RoutableClient(self::API_KEY, $options + ['base_url' => 'https://api.example.com/v1', 'http_client' => $http, 'sleeper' => new FakeSleeper()]);
 
         $client->payments->retrieve('pay_123');
 
@@ -165,7 +165,7 @@ final class UserAgentTest extends ApiTestCase
     #[DataProvider('protectedHeaders')]
     public function testExtraHeadersCannotOverrideTheSdksOwn(string $name): void
     {
-        $requester = new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 0, $this->sleeper);
+        $requester = new Requester(self::API_KEY, self::BASE_URL, $this->http, 0, $this->sleeper);
 
         try {
             $requester->request('GET', '/payments/pay_123', headers: [$name => 'evil/1.0']);

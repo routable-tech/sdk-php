@@ -10,7 +10,7 @@
   "payment_link": null,
   "customer_details": null,
   "checkout": {
-    "url": "https://pay.routable.sh/p/pay_Cr3atedHosted0001#pcs_SuperSecretClientSecret123",
+    "url": "https://pay.example.com/p/pay_Cr3atedHosted0001#pcs_SuperSecretClientSecret123",
     "expires_at": "2026-10-11T10:00:00Z",
     "return_url": "https://shop.example.com/return"
   },

@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The public API the SDK covers: the docs site publishes it with every docs deploy.
-  OPENAPI_URL: https://docs.routable.tech/api/openapi.yaml
+  # The public API the SDK covers, published with every docs deploy: a repo variable (Settings → Actions → Variables).
+  OPENAPI_URL: ${{ vars.OPENAPI_URL }}
 
 jobs:
   tests:
@@ -89,7 +89,7 @@ jobs:
           php-version: "8.5"
           coverage: none
       - uses: ramsey/composer-install@v3
-      - run: curl -fsS --retry 3 --retry-all-errors "$OPENAPI_URL" -o "$RUNNER_TEMP/openapi.yaml"
+      - run: curl -fsS --retry 3 --retry-all-errors "${OPENAPI_URL:?the repo variable OPENAPI_URL is not set}" -o "$RUNNER_TEMP/openapi.yaml"
       - run: vendor/bin/phpunit --filter 'CoverageTest|OpenapiEnumsTest' --fail-on-skipped
         env:
           ROUTABLE_OPENAPI: ${{ runner.temp }}/openapi.yaml

@@ -19,7 +19,7 @@ final class PaymentLinkTest extends TestCase
         $l = PaymentLink::fromArray($data);
 
         self::assertSame('plink_5Rt8mN2pQ7rS1tUv3wY6zB8c', $l->id);
-        self::assertSame('https://pay.routable.sh/l/4fT9kP2mQ7rS1tUv3wY6zB', $l->url);
+        self::assertSame('https://pay.example.com/l/4fT9kP2mQ7rS1tUv3wY6zB', $l->url);
         self::assertSame(PaymentLinkStatus::Active, $l->status);
         self::assertSame(4999, $l->amount);
         self::assertSame('EUR', $l->currency);

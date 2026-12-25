@@ -167,7 +167,7 @@ final class LoggingTest extends ApiTestCase
 
     public function testATransportFailureHasNoStatusAndKeepsTheErrno(): void
     {
-        $this->http->queue(new TransportException('curl error 28 at https://api.routable.sh/v1/payments?email=LEAK', 28));
+        $this->http->queue(new TransportException('curl error 28 at https://api.example.com/v1/payments?email=LEAK', 28));
 
         try {
             $this->client(['logger' => $this->logger, 'max_retries' => 0])->payments->retrieve('pay_123');
@@ -200,7 +200,7 @@ final class LoggingTest extends ApiTestCase
 
     public function testAnotherFailureOfTheHttpClientIsLoggedAndRethrown(): void
     {
-        $client = new RoutableClient(self::API_KEY, ['logger' => $this->logger, 'sleeper' => $this->sleeper, 'http_client' => new class implements HttpClient {
+        $client = new RoutableClient(self::API_KEY, ['base_url' => self::BASE_URL, 'logger' => $this->logger, 'sleeper' => $this->sleeper, 'http_client' => new class implements HttpClient {
             public function send(Request $request): Response
             {
                 throw new \LogicException('LEAK');
@@ -511,8 +511,8 @@ final class LoggingTest extends ApiTestCase
     {
         yield 'success' => [static fn(FakeHttpClient $h) => $h->queueJson(201, self::dirtyAnswer())];
         yield 'API error' => [static fn(FakeHttpClient $h) => $h->queueJson(400, ['error' => self::dirtyAnswer() + ['type' => 'invalid_request_error', 'code' => 'invalid_amount']])];
-        yield 'retried, then success' => [static fn(FakeHttpClient $h) => $h->queueError(500, 'api_error', 'internal_error')->queueTransportError('LEAK https://api.routable.sh?email=jane@example.com')->queueJson(201, self::dirtyAnswer())];
-        yield 'transport failure' => [static fn(FakeHttpClient $h) => $h->queueTransportError('https://api.routable.sh?email=jane@example.com ' . self::API_KEY)->queueTransportError('x')->queueTransportError('y')];
+        yield 'retried, then success' => [static fn(FakeHttpClient $h) => $h->queueError(500, 'api_error', 'internal_error')->queueTransportError('LEAK https://api.example.com?email=jane@example.com')->queueJson(201, self::dirtyAnswer())];
+        yield 'transport failure' => [static fn(FakeHttpClient $h) => $h->queueTransportError('https://api.example.com?email=jane@example.com ' . self::API_KEY)->queueTransportError('x')->queueTransportError('y')];
         yield 'a proxy page' => [static fn(FakeHttpClient $h) => $h->queue(new Response(400, ['Set-Cookie' => 'Jane'], '<html>Jane jane@example.com ' . self::API_KEY . '</html>'))];
     }
 
@@ -527,7 +527,7 @@ final class LoggingTest extends ApiTestCase
             'client_secret' => 'tok_LEAK',
             'card_token' => 'otok_LEAK',
             'token' => 'tgtok_LEAK',
-            'checkout' => ['url' => 'https://pay.routable.sh/c/LEAK', 'ticket' => 'LEAK'],
+            'checkout' => ['url' => 'https://pay.example.com/c/LEAK', 'ticket' => 'LEAK'],
             'next_action' => ['type' => 'three_d_secure', 'url' => 'https://acs.example.com/LEAK'],
             'customer_details' => ['email' => 'jane@example.com', 'name' => 'Jane', 'phone' => '+447911123456', 'ip' => '203.0.113.7'],
             'number' => '4242424242424242',

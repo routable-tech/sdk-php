@@ -23,7 +23,7 @@ final class AccountServiceTest extends ApiTestCase
     {
         parent::setUp();
         // Built as RoutableClient builds it, on the fake HTTP client and sleeper.
-        $this->account = new AccountService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->account = new AccountService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     public function testRetrieve(): void

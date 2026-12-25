@@ -28,7 +28,7 @@ final class PaymentLinkServiceTest extends ApiTestCase
     {
         parent::setUp();
         // Built as RoutableClient builds it, on the fake HTTP client and sleeper.
-        $this->links = new PaymentLinkService(new Requester(self::API_KEY, RoutableClient::SANDBOX_BASE_URL, $this->http, 2, $this->sleeper));
+        $this->links = new PaymentLinkService(new Requester(self::API_KEY, self::BASE_URL, $this->http, 2, $this->sleeper));
     }
 
     /**

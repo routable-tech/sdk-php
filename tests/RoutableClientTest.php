@@ -30,17 +30,17 @@ final class RoutableClientTest extends ApiTestCase
      */
     public static function baseUrls(): iterable
     {
-        yield 'sandbox key' => ['sk_test_abc12345', [], 'https://api.routable.sh/v1'];
-        yield 'production key' => ['sk_live_abc12345', [], 'https://api.routable.tech/v1'];
-        yield 'base_url override' => ['sk_test_abc12345', ['base_url' => 'http://localhost:8080/v1/'], 'http://localhost:8080/v1'];
-        yield 'base_url with another key prefix' => ['rk_other_abc', ['base_url' => 'https://gateway.internal/v1'], 'https://gateway.internal/v1'];
+        yield 'sandbox key' => ['sk_test_abc12345', ['base_url' => 'https://api.sandbox.example/v1'], 'https://api.sandbox.example/v1'];
+        yield 'production key' => ['sk_live_abc12345', ['base_url' => 'https://api.example.com/v1'], 'https://api.example.com/v1'];
+        yield 'a trailing slash' => ['sk_test_abc12345', ['base_url' => 'http://localhost:8080/v1/'], 'http://localhost:8080/v1'];
+        yield 'another key prefix' => ['rk_other_abc', ['base_url' => 'https://gateway.internal/v1'], 'https://gateway.internal/v1'];
     }
 
     /**
      * @param array<string, mixed> $options
      */
     #[DataProvider('baseUrls')]
-    public function testBaseUrlFollowsTheKey(string $key, array $options, string $expected): void
+    public function testRequestsGoToTheBaseUrl(string $key, array $options, string $expected): void
     {
         $client = $this->client($options, $key);
         self::assertSame($expected, $client->baseUrl());
@@ -55,18 +55,22 @@ final class RoutableClientTest extends ApiTestCase
      */
     public static function invalidConfigurations(): iterable
     {
-        yield 'unknown key prefix' => ['pk_test_abc', [], 'starts with sk_test_'];
-        yield 'restricted-looking key' => ['rk_live_abc', [], 'starts with sk_test_'];
+        yield 'no base_url, sandbox key' => ['sk_test_abc', [], '`base_url` is required'];
+        yield 'no base_url, production key' => ['sk_live_abc', [], '`base_url` is required'];
+        yield 'no base_url, another key prefix' => ['rk_live_abc', ['max_retries' => 1], '`base_url` is required'];
+        yield 'null base_url' => ['sk_test_abc', ['base_url' => null], '`base_url` is required'];
+        yield 'empty base_url' => ['sk_test_abc', ['base_url' => ''], '`base_url` must be an absolute'];
+        yield 'base_url without a scheme' => ['sk_test_abc', ['base_url' => 'api.example.com/v1'], '`base_url` must be an absolute'];
         yield 'empty key' => ['', [], 'secret key is empty'];
         yield 'blank key' => ['   ', [], 'secret key is empty'];
         yield 'unknown option' => ['sk_test_abc', ['retries' => 3], 'Unknown option(s): retries'];
         yield 'relative base_url' => ['sk_test_abc', ['base_url' => '/v1'], '`base_url` must be an absolute'];
         yield 'non-string base_url' => ['sk_test_abc', ['base_url' => 42], '`base_url` must be an absolute'];
-        yield 'negative max_retries' => ['sk_test_abc', ['max_retries' => -1], '`max_retries`'];
-        yield 'string max_retries' => ['sk_test_abc', ['max_retries' => '2'], '`max_retries`'];
-        yield 'zero timeout' => ['sk_test_abc', ['timeout' => 0], '`timeout`'];
-        yield 'string connect_timeout' => ['sk_test_abc', ['connect_timeout' => '5'], '`connect_timeout`'];
-        yield 'http_client not an HttpClient' => ['sk_test_abc', ['http_client' => new \stdClass()], '`http_client` must implement'];
+        yield 'negative max_retries' => ['sk_test_abc', ['base_url' => self::BASE_URL, 'max_retries' => -1], '`max_retries`'];
+        yield 'string max_retries' => ['sk_test_abc', ['base_url' => self::BASE_URL, 'max_retries' => '2'], '`max_retries`'];
+        yield 'zero timeout' => ['sk_test_abc', ['base_url' => self::BASE_URL, 'timeout' => 0], '`timeout`'];
+        yield 'string connect_timeout' => ['sk_test_abc', ['base_url' => self::BASE_URL, 'connect_timeout' => '5'], '`connect_timeout`'];
+        yield 'http_client not an HttpClient' => ['sk_test_abc', ['base_url' => self::BASE_URL, 'http_client' => new \stdClass()], '`http_client` must implement'];
         yield 'app_info is not an option' => ['sk_test_abc', ['app_info' => ['name' => 'woo']], 'Unknown option(s): app_info'];
     }
 
@@ -98,11 +102,11 @@ final class RoutableClientTest extends ApiTestCase
         }
     }
 
-    public function testDefaultClientBuildsWithoutOptions(): void
+    public function testTheBaseUrlIsTheOnlyOptionNeeded(): void
     {
-        $client = new RoutableClient('sk_live_abc12345');
+        $client = new RoutableClient('sk_live_abc12345', ['base_url' => 'https://api.example.com/v1']);
 
-        self::assertSame(RoutableClient::PRODUCTION_BASE_URL, $client->baseUrl());
+        self::assertSame('https://api.example.com/v1', $client->baseUrl());
     }
 
     public function testRequestHeaders(): void
@@ -122,7 +126,7 @@ final class RoutableClientTest extends ApiTestCase
 
     public function testTheApiKeyNeverAppearsInDebugOutput(): void
     {
-        $client = new RoutableClient('sk_live_TopSecretKeyValue0001', ['http_client' => $this->http]);
+        $client = new RoutableClient('sk_live_TopSecretKeyValue0001', ['base_url' => self::BASE_URL, 'http_client' => $this->http]);
         $this->http->queueJson(200, Fixture::json('payment_minimal'));
         $client->payments->retrieve('pay_123');
 

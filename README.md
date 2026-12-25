@@ -1,6 +1,6 @@
 # Routable PHP SDK
 
-PHP client for the [Routable API](https://docs.routable.tech): hosted checkout payments, saved-card (card-token)
+PHP client for the Routable API: hosted checkout payments, saved-card (card-token)
 payments, payment links, refunds, disputes, customers, routing profiles and checkout brands (read only), webhooks and events.
 
 - PHP 8.2 or later, with `ext-curl` and `ext-json`. No other dependencies.
@@ -18,24 +18,26 @@ composer require routable/routable-php
 ```php
 use Routable\RoutableClient;
 
-$routable = new RoutableClient(getenv('ROUTABLE_API_KEY'));
+$routable = new RoutableClient(getenv('ROUTABLE_API_KEY'), [
+    'base_url' => 'https://api.example.com/v1', // your API's address
+]);
 
 $payment = $routable->payments->retrieve('pay_9xK2mN4pQ7rS1tUv');
 echo $payment->status->value; // "succeeded"
 ```
 
-The key picks the environment: `sk_test_…` uses the sandbox (`https://api.routable.sh/v1`), `sk_live_…`
-production (`https://api.routable.tech/v1`). Keep keys server-side; the SDK never prints them in `var_dump()`
-output or exceptions.
+`base_url` is required: your API's address, with its `/v1`, as your API documentation gives it. The sandbox
+(`sk_test_…` keys) and production (`sk_live_…`) each have their own. Keep keys server-side; the SDK never prints them
+in `var_dump()` output or exceptions.
 
 ### Options
 
 ```php
 $routable = new RoutableClient($apiKey, [
+    'base_url' => $apiUrl,      // required
     'max_retries' => 2,         // retries of network errors, 5xx, 429 and busy 409s; 0 turns them off
     'timeout' => 60,            // seconds per request (sync card-token payments wait up to 25 s)
     'connect_timeout' => 10,
-    // 'base_url' => 'http://localhost:8080/v1',
     // 'http_client' => new MyHttpClient(),
     // 'logger' => new MyLogger(), // see "Logging"
 ]);
@@ -422,7 +424,7 @@ use Routable\Log\LogEvent;
 use Routable\Log\LogEventType;
 use Routable\Log\Logger;
 
-$routable = new RoutableClient($apiKey, ['logger' => new class implements Logger {
+$routable = new RoutableClient($apiKey, ['base_url' => $apiUrl, 'logger' => new class implements Logger {
     public function log(LogEvent $event): void
     {
         if ($event->type === LogEventType::Error) {
@@ -493,6 +495,7 @@ use Routable\Http\Psr18HttpClient;
 
 $factory = new Nyholm\Psr7\Factory\Psr17Factory();
 $routable = new RoutableClient($apiKey, [
+    'base_url' => $apiUrl,
     'http_client' => new Psr18HttpClient(new GuzzleHttp\Client(['allow_redirects' => false, 'timeout' => 60]), $factory, $factory),
 ]);
 ```
@@ -535,6 +538,7 @@ final class WordPressHttpClient implements HttpClient
 }
 
 $routable = new RoutableClient($apiKey, [
+    'base_url' => $apiUrl,
     'http_client' => new WordPressHttpClient(),
 ]);
 ```
@@ -594,7 +598,7 @@ composer cs        # coding style check (PER-CS 2.0); composer cs:fix to fix
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request, side by side: the tests on PHP 8.2 to 8.5,
 PHPStan, code style, `composer validate` and `composer audit`, the API coverage (every public endpoint has a method
-and every enum the API's values, against the openapi published at `https://docs.routable.tech/api/openapi.yaml`;
+and every enum the API's values, against the published openapi, at the repo's Actions variable `OPENAPI_URL`;
 locally the tests read `ROUTABLE_OPENAPI`, or the backend's beside the SDK), and the package as Composer users get it
 (`sh tools/package-check.sh`).
 
