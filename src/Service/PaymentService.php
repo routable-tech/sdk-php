@@ -83,6 +83,7 @@ final class PaymentService extends AbstractService
      *     routing_profile?: string,
      *     checkout_brand?: string,
      *     payment_method?: PayMethod|'card'|'paypal'|'klarna'|'afterpay'|'affirm'|'amazon_pay'|'cashapp'|'kakao_pay'|'ideal'|'bancontact'|'p24'|'trustly'|'multibanco'|'crypto',
+     *     lock_payment_method?: bool,
      *     billing_address?: array{
      *         line1?: string,
      *         line2?: string,
@@ -110,7 +111,9 @@ final class PaymentService extends AbstractService
      *   - Hosted payments: `return_url` (required, https), `cancel_url`, `expires_in` (300–604800 s), `locale`,
      *     `checkout_brand`, `save_card` (needs `customer`) and `card_usage` (with `save_card`; default `unscheduled`).
      *     `payment_method`: `card` for the card form only (on every try), or a way to pay besides a card, which the
-     *     payment page starts at once (`paypal`: PayPal's own page); if that fails, the page offers every way to pay.
+     *     payment page starts at once (`paypal`: PayPal's own page); if that fails, the page offers every way to pay,
+     *     unless `lock_payment_method` is true: the page then offers that method alone, on every try, and the payment
+     *     fails once no MID is left to run it. Only with `payment_method`.
      *     A method besides a card isn't taken with `save_card`; none is with `card_token`.
      *   - Any payment: `billing_address`, the address the customer pays from: `country` (ISO 3166-1 alpha-2, upper
      *     case) and any of `line1`, `line2`, `city`, `region`, `postal_code` you have. Leave out what you don't have:
@@ -130,7 +133,8 @@ final class PaymentService extends AbstractService
      *                                 with `payment_method`, `payment_method_unavailable` (no active MID runs it in
      *                                 `currency`), `payment_method_cant_hold` (it takes the money at once, so not with
      *                                 `capture_mode: manual`; all but `paypal` and `klarna`) and
-     *                                 `payment_method_not_allowed` (with `save_card`); `invalid_billing_address` on
+     *                                 `payment_method_not_allowed` (with `save_card`); `lock_payment_method`
+     *                                 without `payment_method` (400); `invalid_billing_address` on
      *                                 the field (`billing_address.country`).
      * @throws PermissionException     `mode_not_supported` (an `otok_` in Lite) or `feature_not_in_plan`.
      * @throws NotFoundException       No such `routing_profile`, `checkout_brand` or `customer.id`.

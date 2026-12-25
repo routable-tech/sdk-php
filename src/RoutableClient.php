@@ -50,7 +50,7 @@ use Routable\Service\WebhookEndpointService;
  */
 final class RoutableClient
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.3.1';
 
     public const SANDBOX_BASE_URL = 'https://api.routable.sh/v1';
 

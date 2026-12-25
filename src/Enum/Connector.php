@@ -27,6 +27,8 @@ enum Connector: string implements ApiEnum
     case PayPal = 'paypal';
     /** NOWPayments: one MID is one NOWPayments account. It takes no cards, only crypto. */
     case NowPayments = 'nowpayments';
+    /** Oceanpayment, Lite only. */
+    case Oceanpayment = 'oceanpayment';
     /** A connector this SDK version doesn't know. */
     case Unknown = 'unknown';
 }

@@ -99,6 +99,7 @@ final class LogSanitizer
         'region',
         'postal_code',
         'payment_method',
+        'lock_payment_method',
     ];
 
     private const MAX_DEPTH = 16;

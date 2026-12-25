@@ -5,6 +5,14 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-16
+
+### Added
+
+- `lock_payment_method` on `payments->create()`, with `payment_method`: the payment page offers that method alone, on
+  every try. `Payment::$lockPaymentMethod` says whether a payment is locked; false when the API doesn't say.
+- `Connector::Oceanpayment`. Earlier versions read it as `Unknown`.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

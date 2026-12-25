@@ -36,6 +36,13 @@ use Routable\Tests\Support\Fixture;
 
 final class PaymentTest extends TestCase
 {
+    public function testLockPaymentMethodIsFalseUnlessSentTrue(): void
+    {
+        self::assertTrue(Payment::fromArray(Fixture::with('payment_created', ['lock_payment_method' => true]))->lockPaymentMethod);
+        self::assertFalse(Payment::fromArray(Fixture::with('payment_created', ['lock_payment_method' => false]))->lockPaymentMethod);
+        self::assertFalse(Payment::fromArray(Fixture::json('payment_created'))->lockPaymentMethod, 'an API that does not say');
+    }
+
     public function testFullPayment(): void
     {
         $data = Fixture::json('payment_full');

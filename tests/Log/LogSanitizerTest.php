@@ -131,6 +131,14 @@ final class LogSanitizerTest extends TestCase
         self::assertSame(['billing_address' => null], LogSanitizer::body(['billing_address' => null]));
     }
 
+    public function testTheLockOnAPaymentMethodIsKept(): void
+    {
+        self::assertSame(
+            ['payment_method' => 'klarna', 'lock_payment_method' => true],
+            LogSanitizer::body(['payment_method' => 'klarna', 'lock_payment_method' => true]),
+        );
+    }
+
     public function testASafeFieldInsideAnUnknownContainerIsRemovedWithIt(): void
     {
         self::assertSame(

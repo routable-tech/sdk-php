@@ -252,6 +252,29 @@ final class PaymentServiceTest extends ApiTestCase
         self::assertSame(PayMethod::PayPal, $payment->paymentMethod);
     }
 
+    public function testCreateLockedToItsPaymentMethod(): void
+    {
+        $this->http->queueJson(201, Fixture::with('payment_created', ['payment_method' => 'klarna', 'lock_payment_method' => true]));
+
+        $payment = $this->routable->payments->create([
+            'amount' => 4999,
+            'currency' => 'EUR',
+            'return_url' => 'https://shop.example.com/return',
+            'payment_method' => PayMethod::Klarna,
+            'lock_payment_method' => true,
+        ]);
+
+        self::assertSame([
+            'amount' => 4999,
+            'currency' => 'EUR',
+            'return_url' => 'https://shop.example.com/return',
+            'payment_method' => 'klarna',
+            'lock_payment_method' => true,
+        ], $this->http->lastJsonBody());
+        self::assertSame(PayMethod::Klarna, $payment->paymentMethod);
+        self::assertTrue($payment->lockPaymentMethod);
+    }
+
     public function testCreateCardOnlyWithABillingAddress(): void
     {
         $this->http->queueJson(201, Fixture::with('payment_created', [

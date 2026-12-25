@@ -93,6 +93,10 @@ needs an active MID that runs it in `currency` and for `amount`, as each method 
 (`payment_method_unavailable` otherwise). It can't be used with `save_card`. `PayMethod::Card` shows the card form only,
 on every try.
 
+Add `'lock_payment_method' => true` to keep the page on that method: it offers nothing else, on every try, and every
+active MID that runs the method is still tried in your routing order. Once none is left the payment is
+`PaymentStatus::Failed`. It needs `payment_method`.
+
 With `PayMethod::Crypto` the page opens on the coin picker; the customer sends the transfer from the page
 (`$payment->nextAction->crypto` while it waits). Once coins are seen the payment is `processing` while they're
 confirmed, and the attempt's `crypto` says what arrived (`receivedAmount`, `transactionHash`). Less than due

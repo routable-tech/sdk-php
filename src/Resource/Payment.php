@@ -99,6 +99,8 @@ final class Payment
      *                                                      coins arrived the gateway gave no value for.
      * @param int|null                  $amountRemaining    What a `PartiallyPaid` payment still lacks, in minor units;
      *                                                      null for any other status.
+     * @param bool                      $lockPaymentMethod  Whether its page offers `paymentMethod` alone
+     *                                                      (`lock_payment_method` on create).
      */
     public function __construct(
         public readonly string $id,
@@ -149,6 +151,7 @@ final class Payment
         public readonly ?BillingAddress $billingAddress = null,
         public readonly ?int $amountReceived = null,
         public readonly ?int $amountRemaining = null,
+        public readonly bool $lockPaymentMethod = false,
     ) {}
 
     /**
@@ -208,6 +211,7 @@ final class Payment
             billingAddress: Data::nullableObject($data, 'billing_address', BillingAddress::fromArray(...)),
             amountReceived: Data::nullableInt($data, 'amount_received'),
             amountRemaining: Data::nullableInt($data, 'amount_remaining'),
+            lockPaymentMethod: Data::nullableBool($data, 'lock_payment_method') ?? false,
         );
     }
 
