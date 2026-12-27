@@ -68,6 +68,7 @@ final class LogSanitizer
         'seq',
         'card_seq',
         'max_cards',
+        'cards_remaining',
         'has_more',
         'latency_ms',
         // Codes

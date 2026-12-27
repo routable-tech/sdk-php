@@ -8,6 +8,7 @@
   "type": "mit",
   "mode": "pro",
   "max_cards": 1,
+  "cards_remaining": 1,
   "cards": [],
   "attempts": [],
   "amount_captured": 0,

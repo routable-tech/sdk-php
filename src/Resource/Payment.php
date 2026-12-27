@@ -101,6 +101,8 @@ final class Payment
      *                                                      null for any other status.
      * @param bool                      $lockPaymentMethod  Whether its page offers `paymentMethod` alone
      *                                                      (`lock_payment_method` on create).
+     * @param int|null                  $cardsRemaining     How many of `maxCards` are left, for cards and other ways
+     *                                                      to pay together; null from an API before the field.
      */
     public function __construct(
         public readonly string $id,
@@ -152,6 +154,7 @@ final class Payment
         public readonly ?int $amountReceived = null,
         public readonly ?int $amountRemaining = null,
         public readonly bool $lockPaymentMethod = false,
+        public readonly ?int $cardsRemaining = null,
     ) {}
 
     /**
@@ -212,6 +215,7 @@ final class Payment
             amountReceived: Data::nullableInt($data, 'amount_received'),
             amountRemaining: Data::nullableInt($data, 'amount_remaining'),
             lockPaymentMethod: Data::nullableBool($data, 'lock_payment_method') ?? false,
+            cardsRemaining: Data::nullableInt($data, 'cards_remaining'),
         );
     }
 

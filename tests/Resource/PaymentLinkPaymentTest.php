@@ -31,7 +31,7 @@ final class PaymentLinkPaymentTest extends TestCase
         self::assertInstanceOf(PaymentLinkCard::class, $p->card);
         self::assertSame(CardBrand::Visa, $p->card->brand);
         self::assertSame('4242', $p->card->last4);
-        self::assertSame(['brand' => 'visa', 'last4' => '4242'], $p->card->raw);
+        self::assertSame(['brand' => 'visa', 'last4' => '4242', 'source' => 'entered'], $p->card->raw);
     }
 
     public function testPaymentWaitingForACardHasNoCard(): void

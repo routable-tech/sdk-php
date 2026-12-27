@@ -16,6 +16,7 @@
   },
   "client_secret": "pcs_SuperSecretClientSecret123",
   "max_cards": 3,
+  "cards_remaining": 3,
   "cards": [],
   "attempts": [],
   "routing_profile": "rp_default",

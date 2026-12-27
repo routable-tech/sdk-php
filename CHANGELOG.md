@@ -5,6 +5,19 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-26
+
+The Node SDK has the same version from here on: the two are released together, with the same number.
+
+### Added
+
+- `Payment::$cardsRemaining`: how many of `maxCards` are left, for cards and other ways to pay together; null from an
+  API before the field.
+- `PaymentLinkCard::$source` (`CardSource`), on a payment link's payments (`paymentLinks->listPayments()`): how it was
+  paid, a card's or another way to pay (`CardSource::Ideal`). For a way to pay besides a card, `brand` is
+  `CardBrand::Unknown` and `last4` is empty. Null from an API before the field.
+- `Connector::Square`. Earlier versions read it as `Unknown`.
+
 ## [0.4.0] - 2026-12-25
 
 ### Changed

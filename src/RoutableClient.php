@@ -49,7 +49,7 @@ use Routable\Service\WebhookEndpointService;
  */
 final class RoutableClient
 {
-    public const VERSION = '0.4.0';
+    public const VERSION = '0.4.1';
 
     private const OPTIONS = ['base_url', 'http_client', 'max_retries', 'timeout', 'connect_timeout', 'logger', 'sleeper'];
 

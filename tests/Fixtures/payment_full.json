@@ -33,6 +33,7 @@
     "funding": "credit"
   },
   "max_cards": 3,
+  "cards_remaining": 2,
   "cards": [
     {
       "seq": 1,

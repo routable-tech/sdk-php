@@ -29,6 +29,8 @@ enum Connector: string implements ApiEnum
     case NowPayments = 'nowpayments';
     /** Oceanpayment, Lite only. */
     case Oceanpayment = 'oceanpayment';
+    /** Square's Payments API, Lite only: one MID is one Square location. */
+    case Square = 'square';
     /** A connector this SDK version doesn't know. */
     case Unknown = 'unknown';
 }

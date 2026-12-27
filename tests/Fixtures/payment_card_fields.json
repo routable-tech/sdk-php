@@ -21,6 +21,7 @@
     "return_url": "https://shop.example.com/checkout/return"
   },
   "max_cards": 1,
+  "cards_remaining": 0,
   "card": null,
   "cards": [
     {

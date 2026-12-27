@@ -6,7 +6,8 @@
   "currency": "EUR",
   "card": {
     "brand": "visa",
-    "last4": "4242"
+    "last4": "4242",
+    "source": "entered"
   },
   "amount_refunded": 1000,
   "created_at": "2026-11-05T10:15:00Z"

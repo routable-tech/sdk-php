@@ -10,6 +10,7 @@
   "mit_reason": "recurring",
   "customer": "cus_7Lp3xR8kN2vQ5wTy",
   "max_cards": 1,
+  "cards_remaining": 0,
   "cards": [
     {
       "seq": 1,
